@@ -14,31 +14,56 @@ jobs:
 
   theme-tests:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: public/themes/custom/hdbt_subtheme
+    permissions:
+      contents: read
+    env:
+      SUBTHEME_DIR: public/themes/custom/hdbt_subtheme
+      HDBT_DIR: public/themes/contrib/hdbt
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          php-version: '8.5'
-          tools: composer
+          persist-credentials: false
 
-      # Install hdbt for the theme builder and shared React sources.
-      - name: Install Composer dependencies
-        working-directory: .
-        run: composer install --no-interaction --no-progress --ignore-platform-reqs
+      # Check out hdbt at the locked commit from composer.lock.
+      - name: Fetch hdbt
+        run: |
+          REF=$(jq -r '.packages[] | select(.name == "drupal/hdbt") | .source.reference' composer.lock)
+          git init -q "$HDBT_DIR"
+          git -C "$HDBT_DIR" fetch -q --depth 1 https://github.com/City-of-Helsinki/drupal-hdbt.git "$REF"
+          git -C "$HDBT_DIR" checkout -q FETCH_HEAD
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: public/themes/custom/hdbt_subtheme/.nvmrc
+      # Install the subtheme npm packages without running package scripts.
+      - name: Install dependencies
+        run: |
+          run_npm() {
+            docker run --rm \
+              --user "$(id -u):$(id -g)" \
+              --env HOME=/tmp \
+              --env PATH=/tmp/npm/bin:/usr/local/bin:/usr/bin:/bin \
+              --volume "$PWD/public:/app/public" \
+              --workdir "/app/$1" \
+              node:24-alpine \
+              sh -c "npm install --global --prefix /tmp/npm npm@12 --no-audit --no-fund > /dev/null && hash -r && $2"
+          }
 
-      - name: Install npm dependencies
-        run: npm install
+          run_npm "$HDBT_DIR" 'npm ci --ignore-scripts --no-audit --no-fund && npm audit signatures'
+          run_npm "$SUBTHEME_DIR" 'npm install ../../contrib/hdbt/theme-builder --ignore-scripts --no-audit --no-fund --min-release-age=3'
+          run_npm "$SUBTHEME_DIR" 'npm audit signatures'
 
-      - name: Validate TypeScript
-        run: npm run validate-ts
-
-      - name: Run Vitest tests
-        run: npm test -- run
+      # Validate types and run the tests.
+      - name: Test subtheme
+        run: |
+          docker run --rm --init \
+            --user "$(id -u):$(id -g)" \
+            --network none \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --read-only \
+            --tmpfs /tmp:rw,mode=1777,size=1g \
+            --env HOME=/tmp \
+            --env CI=true \
+            --volume "$PWD/$SUBTHEME_DIR:/app/$SUBTHEME_DIR" \
+            --volume "$PWD/$HDBT_DIR:/app/$HDBT_DIR:ro" \
+            --workdir "/app/$SUBTHEME_DIR" \
+            node:24-alpine \
+            sh -c 'npm run validate-ts && npm test -- run'
