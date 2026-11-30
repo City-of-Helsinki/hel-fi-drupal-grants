@@ -47,7 +47,7 @@ abstract class AtvKernelTestBase extends KernelTestBase {
     ]);
     $this->container->set('helfi_helsinki_profiili.userdata', $mock);
 
-    $this->installConfig(['helfi_atv']);
+    $this->installConfig(['user', 'helfi_atv']);
 
     putenv('ATV_API_KEY=fake');
     putenv('ATV_USE_TOKEN_AUTH=true');
