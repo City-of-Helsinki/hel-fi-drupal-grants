@@ -391,8 +391,7 @@ export function* findFieldsOfType(element: unknown, type: string, prefix: string
   if (isObject && (element as Record<string, unknown>)['ui:field'] === type) {
     yield prefix;
   } else if (isObject) {
-    // Functional loops mess mess up generator function, so use for - of loop here.
-    // eslint-disable-next-line no-restricted-syntax
+    // Functional loops mess up generator function, so use for - of loop here.
     for (const [key, value] of Object.entries(element)) {
       yield* findFieldsOfType(value, type, prefix.length ? `${prefix}.${key}` : key);
     }
@@ -415,7 +414,6 @@ export function* findFieldsWithOption(element: unknown, option: string, prefix: 
     yield prefix;
   } else if (isObject) {
     // Functional loops mess up generator function, so use for - of loop here.
-    // eslint-disable-next-line no-restricted-syntax
     for (const [key, value] of Object.entries(element)) {
       yield* findFieldsWithOption(value, option, prefix.length ? `${prefix}.${key}` : key);
     }

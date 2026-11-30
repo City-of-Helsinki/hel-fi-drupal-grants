@@ -23,8 +23,6 @@
         let index = 0;
         $pages.find('.js-webform-wizard-pages-link').each(function modifyButtons() {
           const $button = $(this);
-          // @todo fix this to abide by linter rules if react rework gets canceled
-          // eslint-disable-next-line no-plusplus
           index++;
 
           const page = $button.data('webform-page');

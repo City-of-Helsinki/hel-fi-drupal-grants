@@ -37,8 +37,7 @@ import { RJSFFormContainer } from './RJSFFormContainer';
  */
 function* getDanglingArrayPaths(element: any, prefix: string = ''): IterableIterator<string> {
   if (typeof element === 'object' && !Array.isArray(element) && element !== null) {
-    // Functional loops mess mess up generator function, so use for - of loop here.
-    // eslint-disable-next-line no-restricted-syntax
+    // Functional loops mess up generator function, so use for - of loop here.
     for (const [key, value] of Object.entries(element)) {
       yield* getDanglingArrayPaths(value, `${prefix}.${key}`);
     }
@@ -71,7 +70,6 @@ function* getAttachments(element: any): IterableIterator<ATVFile> {
     yield element;
   }
 
-  // eslint-disable-next-line no-restricted-syntax
   for (const [, value] of Object.entries(element)) {
     yield* getAttachments(value);
   }
