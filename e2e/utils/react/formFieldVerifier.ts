@@ -1075,6 +1075,26 @@ export async function copySubmittedApplication(
   logger(`Verifying that draft copy ${copyNumber} has the same values as application ${applicationNumber}...`);
   await verifyPreviewStep(page, tree, t, copiedFields, 'fi');
   logger(`Draft copy ${copyNumber} has the same values as the original.`);
+
+  // Verify the copy has no attachments.
+  logger(`Verifying that draft copy ${copyNumber} has no attachments...`);
+  await clickOnStepWithTitle(page, t, stepTitleKey(formData, 'attachments_step'));
+  for (const fields of Object.values(tree.attachments_step ?? {})) {
+    for (const field of Object.values(fields)) {
+      if (field.widget !== 'atvFile') continue;
+      const fieldId = `root_${field.fieldPath.join('_')}`;
+      const filledValue = filledFields.get(fieldId);
+      if (!filledValue || filledValue in ATTACHMENT_CHECKBOX_LABELS) continue;
+
+      for (const fileName of filledValue.split(', ')) {
+        await expect(
+          page.locator('.hdbt-form--fileinput').filter({ hasText: fileName }),
+          `Copy has no ${fileName} file.`,
+        ).toHaveCount(0);
+      }
+    }
+  }
+  logger(`Draft copy ${copyNumber} has no attachments.`);
   return copyNumber;
 }
 
