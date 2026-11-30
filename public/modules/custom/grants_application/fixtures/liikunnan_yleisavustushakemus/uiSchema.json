@@ -485,6 +485,9 @@
       },
       "change_on_usage": {
         "ui:widget": "textarea"
+      },
+      "change_on_usage_help": {
+        "ui:field": "textParagraph"
       }
     }
   },
