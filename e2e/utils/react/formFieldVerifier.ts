@@ -1056,6 +1056,7 @@ export async function copySubmittedApplication(
   const draftUrl = new RegExp(`/fi/application/new/${formData.settings.form_identifier}/([^/?#]+)$`);
 
   // Open the application and follow the copy link.
+  logger(`Attempting to copy application ${applicationNumber}...`);
   await openSentApplication(page, applicationNumber);
   await page.locator('.hdbt-form__submission-info__row__supportlinks a[href*="/copy"]').click();
   await page.waitForURL(draftUrl, { timeout: 30_000 });
@@ -1071,7 +1072,9 @@ export async function copySubmittedApplication(
     copiedFields.set(fieldId, value);
   }
 
+  logger(`Verifying that draft copy ${copyNumber} has the same values as application ${applicationNumber}...`);
   await verifyPreviewStep(page, tree, t, copiedFields, 'fi');
+  logger(`Draft copy ${copyNumber} has the same values as the original.`);
   return copyNumber;
 }
 

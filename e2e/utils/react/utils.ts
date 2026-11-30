@@ -406,6 +406,7 @@ export async function assertApplicationInList(
  *   The application number of the draft to remove.
  */
 export async function deleteDraft(page: Page, applicationNumber: string) {
+  logger(`Attempting to delete draft ${applicationNumber}...`);
   await page.goto('/fi/oma-asiointi');
   await page.waitForURL('**/oma-asiointi');
   await page.locator(`.application-delete-link-${applicationNumber}`).click();
@@ -415,6 +416,7 @@ export async function deleteDraft(page: Page, applicationNumber: string) {
     page.locator('.messages__container .hds-notification .hds-notification__body').filter({ hasText: 'Luonnos poistettu' })
   ).toBeVisible();
   await expect(page.locator(`.application-delete-link-${applicationNumber}`)).toHaveCount(0);
+  logger(`Draft ${applicationNumber} deleted.`);
 }
 
 /**

@@ -174,6 +174,7 @@ export async function executeFormFlow(
           page.locator('.hdbt-form__submission-info__row__supportlinks a[href*="/copy"]'),
           'Copy link is hidden when copying is disabled.',
         ).toHaveCount(0);
+        logger(`Copying is disabled, copy link is hidden for ${applicationNumber}.`);
       });
     } else {
       await test.step('Copy the submitted application', async () => {
