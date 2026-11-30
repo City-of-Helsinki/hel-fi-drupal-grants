@@ -1,0 +1,18 @@
+diff --git a/src/AutologoutManager.php b/src/AutologoutManager.php
+index bd17385..124101d 100644
+--- a/src/AutologoutManager.php
++++ b/src/AutologoutManager.php
+@@ -190,10 +190,9 @@ class AutologoutManager implements AutologoutManagerInterface {
+   public function logout() {
+     $user = $this->currentUser;
+     if ($this->autoLogoutSettings->get('use_watchdog')) {
+-      $this->logger->info(
+-        'Session automatically closed for %name by autologout.',
+-        ['%name' => $user->getAccountName()]
+-      );
++      $this->logger->info('Session automatically closed for UUID %drupal_uuid by autologout.', [
++        '%drupal_uuid' => $this->entityTypeManager->getStorage('user')->load($user->id())->uuid(),
++      ]);
+     }
+ 
+     // Destroy the current session.
