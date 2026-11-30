@@ -101,7 +101,7 @@ describe('ResultCard', () => {
     expect(container.querySelector('.card__category li svg')).toBeNull();
   });
 
-  test.each(['ARCHIVED', 'NOT_OPEN'])('adds an info icon to the %s form error tag', (errorType) => {
+  test.each(['ARCHIVED', 'NOT_OPEN'])('adds an info icon to the %s error tag', (errorType) => {
     const { container } = renderCard({ status: 'DRAFT', statusLabel: 'Draft', errorType });
     expect(container.querySelector('.content-tags__tags__tag--alert svg')?.getAttribute('aria-label')).toBe(
       'info-circle',
