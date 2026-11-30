@@ -16,7 +16,8 @@ For a form, `executeFormFlow()` runs these steps in order:
 7. **Sent list** — confirm that the application appears in the sent list.
 8. **Sent values** — open the sent application and confirm that the stored values match.
 9. **Modify** — if the application reached the received state, edit a field and confirm that it persists.
-10. **Secondary roles** — for every other `applicant_types` value the form supports, confirm that the role can open and draft the form.
+10. **Copy** — copy the sent application, check that the copied draft shows the same values without the attachments section, and delete the copy. When `disable_copy` is set, confirm that the copy link is hidden instead.
+11. **Secondary roles** — for every other `applicant_types` value the form supports, confirm that the role can open and draft the form.
 
 The primary role is `REGISTERED_COMMUNITY` by default.
 

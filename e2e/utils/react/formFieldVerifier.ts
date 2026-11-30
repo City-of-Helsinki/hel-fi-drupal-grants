@@ -978,7 +978,7 @@ export async function verifySentApplication(
  * @param applicationNumber
  *   The submitted application number.
  */
-async function openSentApplication(page: Page, applicationNumber: string): Promise<void> {
+export async function openSentApplication(page: Page, applicationNumber: string): Promise<void> {
   await page.goto('/fi/oma-asiointi');
   await page.waitForURL('**/oma-asiointi');
   const row = page.locator('#own-applications__sent .card', { hasText: applicationNumber });
@@ -1028,6 +1028,51 @@ export async function modifySubmittedApplication(
   await submitFromConfirmStep(page, formData, `/fi/application/${applicationNumber}/completion`);
   await openSentApplication(page, applicationNumber);
   await verifyPreviewValues(page, tree, t, filledFields);
+}
+
+/**
+ * Copy a submitted application and verify the copied draft values.
+ *
+ * @param page
+ *   The Playwright page instance.
+ * @param formData
+ *   The form schema and translations fetched from the server.
+ * @param applicationNumber
+ *   The submitted application number.
+ * @param filledFields
+ *   The values entered during the fill pass.
+ *
+ * @return Promise<string>
+ *   The application number of the copied draft.
+ */
+export async function copySubmittedApplication(
+  page: Page,
+  formData: Pick<FormPreviewResponse, 'schema' | 'ui_schema' | 'translations' | 'settings'>,
+  applicationNumber: string,
+  filledFields: FilledFields,
+): Promise<string> {
+  const tree = buildFormTree(formData as any);
+  const t = createTranslator(formData as FormPreviewResponse, 'fi');
+  const draftUrl = new RegExp(`/fi/application/new/${formData.settings.form_identifier}/([^/?#]+)$`);
+
+  // Open the application and follow the copy link.
+  await openSentApplication(page, applicationNumber);
+  await page.locator('.hdbt-form__submission-info__row__supportlinks a[href*="/copy"]').click();
+  await page.waitForURL(draftUrl, { timeout: 30_000 });
+  const copyNumber = new URL(page.url()).pathname.match(draftUrl)![1];
+  expect(copyNumber, 'Copy gets a new application number.').not.toBe(applicationNumber);
+  logger(`Copied application number: ${copyNumber}`);
+  await waitForFormLoad(page);
+
+  // Skip the attachments the copy leaves out.
+  const copiedFields: FilledFields = new Map();
+  for (const [fieldId, value] of filledFields) {
+    if (fieldId.startsWith('root_attachments_step_attachments_section_')) continue;
+    copiedFields.set(fieldId, value);
+  }
+
+  await verifyPreviewStep(page, tree, t, copiedFields, 'fi');
+  return copyNumber;
 }
 
 /**

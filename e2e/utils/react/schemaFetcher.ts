@@ -16,6 +16,7 @@ export type FormPreviewResponse = {
     application_open?: string;
     application_close?: string;
     continuous?: boolean;
+    disable_copy?: boolean;
   };
   schema: {
     definitions: Record<string, unknown>;

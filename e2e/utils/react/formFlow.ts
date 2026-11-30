@@ -1,4 +1,4 @@
-import {type Page, test} from '@playwright/test';
+import {expect, type Page, test} from '@playwright/test';
 import {
   type FieldInputs,
   type FilledFields,
@@ -8,7 +8,9 @@ import {
   verifyFormAndSubmit,
   verifyFormFieldTranslations,
   verifySentApplication,
-  modifySubmittedApplication
+  modifySubmittedApplication,
+  copySubmittedApplication,
+  openSentApplication
 } from './formFieldVerifier';
 import { craftSchema, type FormPreviewResponse } from './schemaFetcher';
 import { recordReactReceived } from './receivedStatus';
@@ -159,6 +161,24 @@ export async function executeFormFlow(
     if (applicationReceived) {
       await test.step('Modify the submitted application', async () => {
         await modifySubmittedApplication(page, formData, applicationNumber, filledFields);
+      });
+    }
+
+    // Copy the application, verify that the copied values are correct
+    // and delete the draft copy once verification is done.
+    if (formData.settings.disable_copy) {
+      await test.step('Verify the copy link is hidden', async () => {
+        await openSentApplication(page, applicationNumber);
+        await expect(page.locator('.hdbt-form__submission-info__row__supportlinks a[href*="/print"]')).toBeVisible();
+        await expect(
+          page.locator('.hdbt-form__submission-info__row__supportlinks a[href*="/copy"]'),
+          'Copy link is hidden when copying is disabled.',
+        ).toHaveCount(0);
+      });
+    } else {
+      await test.step('Copy the submitted application', async () => {
+        const copyNumber = await copySubmittedApplication(page, formData, applicationNumber, filledFields);
+        await deleteDraft(page, copyNumber);
       });
     }
   } else {
