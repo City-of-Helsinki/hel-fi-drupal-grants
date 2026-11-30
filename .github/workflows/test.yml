@@ -11,3 +11,34 @@ jobs:
     with:
       check_config_language: true
       check_config_language_ignore_files: "webform.webform.*,webform.settings,grants_metadata.settings.*"
+
+  theme-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: public/themes/custom/hdbt_subtheme
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer
+
+      # Install hdbt for the theme builder and shared React sources.
+      - name: Install Composer dependencies
+        working-directory: .
+        run: composer install --no-interaction --no-progress --ignore-platform-reqs
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: public/themes/custom/hdbt_subtheme/.nvmrc
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Validate TypeScript
+        run: npm run validate-ts
+
+      - name: Run Vitest tests
+        run: npm test -- run
