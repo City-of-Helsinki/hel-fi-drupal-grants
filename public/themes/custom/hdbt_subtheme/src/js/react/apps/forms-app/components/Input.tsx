@@ -15,6 +15,7 @@ import { useAtomCallback } from 'jotai/utils';
 import { type ChangeEvent, type ComponentPropsWithRef, type FocusEvent, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { defaultCheckboxStyle } from '@/react/common/constants/checkboxStyle';
+import { defaultDatePickerStyle } from '@/react/common/constants/datePickerStyle';
 import { defaultRadioButtonStyle } from '@/react/common/constants/radioButtonStyle';
 import { defaultMultiSelectTheme, defaultSelectTheme } from '@/react/common/constants/selectTheme';
 import { getCurrentLanguage } from '@/react/common/helpers/GetCurrentLanguage';
@@ -536,6 +537,7 @@ export const DateWidget = ({ id, label, onChange, rawErrors, required, uiSchema,
         language: currentLanguage,
         onChange: handleChange,
         required,
+        style: defaultDatePickerStyle,
         tooltip: getTooltip(uiSchema),
         value: formattedValue,
       } as ComponentPropsWithRef<typeof DateInput>)}

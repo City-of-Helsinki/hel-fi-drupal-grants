@@ -8,10 +8,8 @@
 use Drupal\block_content\Entity\BlockContent;
 use Drupal\Component\Utility\Crypt;
 use Drupal\Component\Utility\NestedArray;
-use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Asset\AttachedAssetsInterface;
 use Drupal\Core\Datetime\DrupalDateTime;
-use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Routing\RouteObjectInterface;
@@ -1676,11 +1674,13 @@ function grants_handler_preprocess_webform_submission_information(array &$variab
       'webformTitle' => $webform->label(),
     ]);
 
-    // Define the settings you want to pass.
+    // Define the settings you want to pass. The copy URL carries a CSRF
+    // token, which is tied to the session.
     $variables['#attached']['drupalSettings']['grants_handler'] = [
       'copyUrl' => $copyApplicationUrl->toString(),
       'htmlContent' => $html_content,
     ];
+    $variables['#cache']['contexts'][] = 'session';
     $variables['copyText'] = t('Copy application', [], $tOpts);
   }
 
@@ -1771,21 +1771,6 @@ function grants_handler_user_logout(AccountInterface $account): void {
   $userDataService = \Drupal::service(HelsinkiProfiiliUserData::class);
   $userData = $userDataService->getUserData();
   $lock->releaseApplicationLocksByUserUuid($userData->sub);
-}
-
-/**
- * Implements hook_ENTITY_TYPE_access().
- */
-function grants_handler_node_access(EntityInterface $entity, $operation, AccountInterface $account) {
-  $result = AccessResult::neutral();
-  $type = $entity->bundle();
-  if ($type == 'form_page') {
-    if ($account->isAnonymous()) {
-      $result = AccessResult::forbidden();
-    }
-  }
-
-  return $result;
 }
 
 /**

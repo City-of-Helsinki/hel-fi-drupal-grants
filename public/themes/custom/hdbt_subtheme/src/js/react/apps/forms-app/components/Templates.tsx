@@ -320,8 +320,6 @@ export const ObjectFieldTemplate = ({ idSchema, properties, schema, uiSchema }: 
 
     return (
       <>
-        {/* @todo fix when rebuilding styles  */}
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
         {!hideName &&
           (printableName || title) &&
           (printableName ? (
