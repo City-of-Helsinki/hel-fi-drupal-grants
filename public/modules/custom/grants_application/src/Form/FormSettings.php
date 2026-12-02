@@ -243,6 +243,19 @@ final class FormSettings {
   }
 
   /**
+   * Get the application name in the given language.
+   *
+   * @param string $langcode
+   *   The language code.
+   *
+   * @return string
+   *   The translated form title, or the application name if it has none.
+   */
+  public function getTranslatedApplicationName(string $langcode): string {
+    return $this->translation['translations']['form_title'][$langcode] ?? $this->getApplicationName();
+  }
+
+  /**
    * Calculate delete after value for this application.
    *
    * Draft - continuous:
