@@ -812,9 +812,17 @@
             },
             "change_on_usage": {
               "title": "change_on_usage.title",
-              "description": "change_on_usage.description",
               "type": "string",
               "maxLength": 500
+            },
+            "change_on_usage_help": {
+              "type": "array",
+              "items": [
+                {
+                  "title": "change_on_usage_help.value",
+                  "type": "null"
+                }
+              ]
             }
           }
         }
