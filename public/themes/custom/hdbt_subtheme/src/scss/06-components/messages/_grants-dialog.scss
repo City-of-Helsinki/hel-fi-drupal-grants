@@ -1,0 +1,19 @@
+.grants-dialog {
+  // HDBT sets display: flex on .dialog, which would override the browser's
+  // own rule that hides a closed <dialog>.
+  &:not([open]) {
+    display: none;
+  }
+
+  &:modal {
+    background-color: $color-white;
+    inset: 0;
+    margin: auto;
+    max-height: calc(100dvh - #{$spacing-double});
+    position: fixed;
+  }
+
+  &::backdrop {
+    background-color: rgba($color-black, 0.3);
+  }
+}
