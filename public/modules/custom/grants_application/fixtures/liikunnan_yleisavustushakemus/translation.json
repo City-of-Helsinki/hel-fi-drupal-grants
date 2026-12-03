@@ -856,9 +856,9 @@
       "sv": "Idrottslokal / bokningsbart objekt inom en idrottsanläggning: t.ex. kampsportslokal, rinkar (1 & 2), plan 2 (halv plan), simbanor (4 st.)."
     },
     "hours_last_year.description": {
-      "fi": "Huom. Ilmoita tässä tilankäyttötunnit laskutettujen tuntien perusteella, vaikka tiedot ilmoitettaisiinkin tässä useamman varattavan kohteen osalta. Esim. jos jääkaukaloista 1 & 2 on maksettu vuokraa kaukalokohtaisesti, ilmoita tässä koko laskutettu tuntimäärä molempien kaukaloiden osalta. Jos tilasta maksetaan kuukausivuokraa, tulee tuntimäärä ilmoittaa koko tilan osalta perustuen aikaan, jona tila on ollut kriteerien mukaisessa harjoituskäytössä.",
-      "en": "Huom. Ilmoita tässä tilankäyttötunnit laskutettujen tuntien perusteella, vaikka tiedot ilmoitettaisiinkin tässä useamman varattavan kohteen osalta. Esim. jos jääkaukaloista 1 & 2 on maksettu vuokraa kaukalokohtaisesti, ilmoita tässä koko laskutettu tuntimäärä molempien kaukaloiden osalta. Jos tilasta maksetaan kuukausivuokraa, tulee tuntimäärä ilmoittaa koko tilan osalta perustuen aikaan, jona tila on ollut kriteerien mukaisessa harjoituskäytössä.",
-      "sv": "Huom. Ilmoita tässä tilankäyttötunnit laskutettujen tuntien perusteella, vaikka tiedot ilmoitettaisiinkin tässä useamman varattavan kohteen osalta. Esim. jos jääkaukaloista 1 & 2 on maksettu vuokraa kaukalokohtaisesti, ilmoita tässä koko laskutettu tuntimäärä molempien kaukaloiden osalta. Jos tilasta maksetaan kuukausivuokraa, tulee tuntimäärä ilmoittaa koko tilan osalta perustuen aikaan, jona tila on ollut kriteerien mukaisessa harjoituskäytössä."
+      "fi": "<p>Huom. Ilmoita tässä tilankäyttötunnit laskutettujen tuntien perusteella, vaikka tiedot ilmoitettaisiinkin tässä useamman varattavan kohteen osalta. Esim. jos jääkaukaloista 1 & 2 on maksettu vuokraa kaukalokohtaisesti, ilmoita tässä koko laskutettu tuntimäärä molempien kaukaloiden osalta.</p><p>Jos tilasta maksetaan kuukausivuokraa, tulee tuntimäärä ilmoittaa koko tilan osalta perustuen aikaan, jona tila on ollut kriteerien mukaisessa harjoituskäytössä.</p>",
+      "en": "<p>Please note: Report the facility use hours here based on the hours invoiced, even if the information covers multiple bookable facilities. For example, if rental fees have been paid separately for ice rinks 1 and 2, report here the total number of invoiced hours for both rinks combined.</p><p>If a monthly rent is paid for the facility, the number of hours must be reported for the entire facility based on the time during which it has been used for training activities that meet the eligibility criteria.</p>",
+      "sv": "<p>Observera: Ange här antalet timmar för lokalanvändningen utifrån de fakturerade timmarna, även om uppgifterna gäller flera bokningsbara objekt. Om exempelvis hyra har betalats separat för ishallarnas rinkar 1 och 2, ska det totala antalet fakturerade timmar för båda rinkarna anges här.</p><p>Om en månadshyra betalas för lokalen ska antalet timmar anges för hela lokalen utifrån den tid då lokalen har använts för träningsverksamhet som uppfyller kriterierna.</p>"
     },
     "criteria_governance.title": {
       "fi": "Hyvä hallinto",
@@ -1117,7 +1117,7 @@
     },
     "criteria.tt14.title": {
       "fi": "TT14 Yhdistyksen alle 20-vuotiaiden harrastajien ryhmillä on ryhmän yhteisesti määrittelemät kirjalliset pelisäännöt.",
-      "en": "TT14 The association's groups for 4 participants under the age of 20 have written sets of rules, which were drafted by the groups.",
+      "en": "TT14 The association's groups for participants under the age of 20 have written sets of rules, which were drafted by the groups.",
       "sv": "TT14 Föreningens grupper med hobbyutövare under 20 år har skriftliga spelregler som gruppen fastställer gemensamt."
     },
     "criteria.tt14.option_3": {
