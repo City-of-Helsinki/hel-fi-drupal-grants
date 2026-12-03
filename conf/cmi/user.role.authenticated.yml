@@ -14,7 +14,6 @@ dependencies:
     - helfi_api_base
     - helfi_tpr
     - media
-    - node
     - paragraphs
     - raven
     - rest
