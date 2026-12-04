@@ -138,6 +138,8 @@ We've added some custom keys to ui:options.
 * **hideNameFromPint** `boolean` Hides field name when viewing a preview or submitted form. See `Templates.tsx`.
 * **printableName** `string` Overrides the field name in preview or submitted form. See `Templates.tsx`.
 * **removeText** `string` Renders a custom text for 'remove item' button (used in array fields). See `Templates.tsx`.
+* **sortLast** `array` With `sortOptions`, option values kept at the end of the list in the given order, e.g. "Other". See `Input.tsx`.
+* **sortOptions** `boolean` Sorts a select field's options alphabetically by their translated label in the current language. See `Input.tsx`.
 
 ### Widgets
 

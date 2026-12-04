@@ -675,6 +675,30 @@ export const focusError = (form: HTMLFormElement | null | undefined, error: RJSF
  */
 export const isDraft = () => drupalSettings.grants_react_form.use_draft;
 
+/**
+ * Sort select options alphabetically by label in the given language.
+ *
+ * Options whose value is in `last` are kept at the end, in that order.
+ *
+ * @param {array} options - Select options with value and label
+ * @param {string} language - Language code for collation, e.g. 'fi'
+ * @param {array} last - Option values to keep last
+ * @return {array} - Sorted copy of the options
+ */
+export const sortSelectOptions = <T extends { label: string; value: unknown }>(
+  options: T[],
+  language: string,
+  last: unknown[] = [],
+): T[] => {
+  const collator = new Intl.Collator(language, { sensitivity: 'base' });
+  const isLast = (option: T) => last.includes(option.value);
+
+  return [
+    ...options.filter((option) => !isLast(option)).sort((a, b) => collator.compare(a.label, b.label)),
+    ...last.flatMap((value) => options.filter((option) => option.value === value)),
+  ];
+};
+
 export const ALLOWED_HTML_TAGS = ['p', 'ul', 'ol', 'li', 'strong', 'a'];
 
 /**
