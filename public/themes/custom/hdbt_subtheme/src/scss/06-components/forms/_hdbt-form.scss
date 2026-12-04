@@ -4,9 +4,20 @@
   &.field-string,
   &.field-integer,
   &.field-number,
-  &.field-object {
+  &.field-object,
+  &.field-boolean:has(.hdbt-form--checkbox) {
     margin-block-end: $spacing-and-half;
   }
+}
+
+button.hdbt-form__array-add {
+  margin-block-end: $spacing-and-half;
+}
+
+.hdbt-form--paragraph__body--with-tooltip {
+  align-items: flex-start;
+  display: flex;
+  gap: $spacing-half;
 }
 
 .hdbt-form--section__title,
@@ -425,6 +436,10 @@
 
   .hdbt-form--computed-sum-summary--mismatch & {
     color: var(--color-error);
+  }
+
+  .hdbt-form--computed-sum-summary--preview & {
+    font-size: var(--fontsize-body-m);
   }
 }
 

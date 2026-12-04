@@ -94,7 +94,7 @@ final class ApplicationController extends ControllerBase {
     catch (\Exception $e) {
       return '';
     }
-    return $settings->getApplicationName();
+    return $settings->getTranslatedApplicationName($this->languageManager()->getCurrentLanguage()->getId());
   }
 
   /**
@@ -114,8 +114,7 @@ final class ApplicationController extends ControllerBase {
       return '';
     }
 
-    $langcode = $this->languageManager()->getCurrentLanguage()->getId();
-    return $formSettings->toArray()['translations'][$langcode]['translation']['form_title'];
+    return $formSettings->getTranslatedApplicationName($this->languageManager()->getCurrentLanguage()->getId());
   }
 
   /**
@@ -315,7 +314,7 @@ final class ApplicationController extends ControllerBase {
 
     $form_identifier = $submission->get('form_identifier')->value;
     $settings = $this->formSettingsService->getFormSettingsByFormIdentifier($submission->get('form_identifier')->value);
-    $application_name = $settings->getApplicationName();
+    $application_name = $settings->getTranslatedApplicationName($this->languageManager()->getCurrentLanguage()->getId());
 
     $isEditable = FALSE;
     $documentStatus = $document->getStatus();
@@ -728,7 +727,7 @@ final class ApplicationController extends ControllerBase {
       '#theme' => 'grants_application_print',
       '#submission_id' => $application_number,
       '#application_number' => $submission->get('application_type_id')->value,
-      '#title' => $settings->getApplicationName(),
+      '#title' => $settings->getTranslatedApplicationName($langCode),
       '#status' => $statusLocalized,
       '#submitted' => $submitted,
       '#attached' => [

@@ -31,7 +31,14 @@ import {
   isReadOnlyAtom,
   shouldRenderPreviewAtom,
 } from '../store';
-import { ALLOWED_HTML_TAGS, formatErrors, getTooltip, numberIsTooLarge, sanitizeNumericInput } from '../utils';
+import {
+  ALLOWED_HTML_TAGS,
+  formatErrors,
+  getTooltip,
+  numberIsTooLarge,
+  sanitizeNumericInput,
+  sortSelectOptions,
+} from '../utils';
 
 export const PreviewInput = ({
   value,
@@ -263,6 +270,17 @@ export const SelectWidget = ({
     return <PreviewInput value={getRenderedValue()} label={label} uiSchema={uiSchema} />;
   }
 
+  // ui:options.sortOptions sorts the options by their translated label, with
+  // the values in ui:options.sortLast kept at the end.
+  const { sortOptions, sortLast } = uiSchema?.['ui:options'] ?? {};
+  const selectOptions = sortOptions
+    ? sortSelectOptions(
+        options?.enumOptions ?? [],
+        drupalSettings.path.currentLanguage,
+        Array.isArray(sortLast) ? sortLast : [],
+      )
+    : (options?.enumOptions ?? []);
+
   return (
     <Select
       className='hdbt-form--select'
@@ -286,7 +304,7 @@ export const SelectWidget = ({
         onChange(newValue[0].value);
       }}
       onFocus={() => null}
-      options={options?.enumOptions ?? []}
+      options={selectOptions}
       required={required}
       texts={{
         assistive,

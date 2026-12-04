@@ -119,6 +119,13 @@
       },
       "club_sport": {
         "ui:widget": "select",
+        "ui:options": {
+          "sortOptions": true,
+          "sortLast": [
+            "Muu laji",
+            "Muu kamppailulaji"
+          ]
+        },
         "ui:enumNames": [
           "sport.dog_agility",
           "sport.aikido",
@@ -237,6 +244,13 @@
           "items": {
             "section_name": {
               "ui:widget": "select",
+              "ui:options": {
+                "sortOptions": true,
+                "sortLast": [
+                  "Muu laji",
+                  "Muu kamppailulaji"
+                ]
+              },
               "ui:enumNames": [
                 "sport.dog_agility",
                 "sport.aikido",

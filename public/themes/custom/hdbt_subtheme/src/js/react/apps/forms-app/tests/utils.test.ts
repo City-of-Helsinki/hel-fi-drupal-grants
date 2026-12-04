@@ -12,6 +12,7 @@ import {
   getSumMismatch,
   hasSumMatchValuesOnBothSides,
   keyErrorsByStep,
+  sortSelectOptions,
   sumFieldValues,
 } from '../utils';
 
@@ -282,5 +283,32 @@ describe('sum match state', () => {
     expect(findSumMatchRule([rule], ['step.ages.adults'])).toBe(rule);
     expect(findSumMatchRule([rule], ['step.genders.women', 'step.other'])).toBe(rule);
     expect(findSumMatchRule([rule], ['step.other'])).toBeUndefined();
+  });
+});
+
+describe('sortSelectOptions', () => {
+  const options = [
+    { label: 'Ädelsport', value: 'a' },
+    { label: 'Annan idrott', value: 'other' },
+    { label: 'Zumba', value: 'z' },
+    { label: 'Åkning', value: 'aa' },
+    { label: 'Bandy', value: 'b' },
+    { label: 'Annan kampsport', value: 'martial' },
+  ];
+
+  test('sorts by label in the given language and keeps the listed values last', () => {
+    expect(sortSelectOptions(options, 'sv', ['other', 'martial']).map((o) => o.value)).toEqual([
+      'b',
+      'z',
+      'aa',
+      'a',
+      'other',
+      'martial',
+    ]);
+  });
+
+  test('does not change the original array', () => {
+    sortSelectOptions(options, 'fi');
+    expect(options[0].value).toBe('a');
   });
 });
