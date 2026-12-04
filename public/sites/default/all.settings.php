@@ -180,3 +180,10 @@ $config['openid_connect.client.tunnistamoadmin']['settings']['ad_roles'] = [
     'roles' => ['ad_user', 'content_producer'],
   ],
 ];
+
+$additionalEnvVars = [
+  'DRUPAL_PUBSUB_VAULT',
+];
+foreach ($additionalEnvVars as $var) {
+  $preflight_checks['environmentVariables'][] = $var;
+}
