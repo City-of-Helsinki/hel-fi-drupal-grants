@@ -1,12 +1,13 @@
-(function (Drupal) {
+(function (Drupal, once) {
   Drupal.behaviors.deleteDraftDialogForm = {
-    attach: function (context, settings) {
+    attach: function (context) {
       /**
        * Fetches the CSRF token from Drupal.
        *
        * @returns {Promise<string>} - The CSRF token
        */
       const fetchToken = async () => {
+        let token = '';
         try {
           const response = await fetch('/session/token');
           token = response?.ok ? await response.text() : '';
@@ -55,39 +56,32 @@
         document.querySelector('[data-drupal-messages]').scrollIntoView({ behavior: 'smooth' });
       }
 
-      const deleteButtons = document.querySelectorAll('.js-delete-draft-link');
-      deleteButtons.forEach(button => {
+      once('delete-draft-dialog', '.js-delete-draft-link', context).forEach(button => {
         button.addEventListener('click', function (event) {
           event.preventDefault();
 
-          Drupal.dialogFunctions.createDialog({
-            dialogContent: Drupal.t('Are you sure you want to delete the application?', {}, { context: 'grants_handler_dialog' }),
-            dialogVariant: 'danger',
-            actionButtonText: Drupal.t('Delete', {}, { context: 'grants_handler_dialog' }),
-            actionButtonIcon: 'trash',
-            backButtonText: Drupal.t('Cancel', {}, { context: 'grants_handler_dialog' }),
-            closeButtonText: Drupal.t('Close', {}, { context: 'grants_handler' }),
-            actionButtonCallback: async () => {
-              // Delete the draft and redirect.
+          Drupal.grantsDialog.open({
+            title: Drupal.t('Delete application', {}, { context: 'grants_handler_dialog' }),
+            content: Drupal.t('Are you sure you want to delete the application?', {}, { context: 'grants_handler_dialog' }),
+            variant: 'danger',
+            icon: 'alert-circle',
+            actionText: Drupal.t('Delete', {}, { context: 'grants_handler_dialog' }),
+            actionIcon: 'trash',
+            backText: Drupal.t('Cancel', {}, { context: 'grants_handler_dialog' }),
+            closeText: Drupal.t('Close', {}, { context: 'grants_handler' }),
+            busyOnAction: true,
+            onAction: async (dialog) => {
               const url = await deleteDraft(button);
               if (url) {
                 window.location.href = url;
-              } else {
-                return (dialog, dialogFocusTrap) => {
-                  displayErrorMessage(Drupal.t('Deleting application failed. Please try again or contact support.', {}, { context: 'grants_handler_dialog' }));
-                  dialogFocusTrap.deactivate();
-                  Drupal.dialogFunctions.removeDialog(dialog);
-                }
+                return;
               }
+              dialog.close();
+              displayErrorMessage(Drupal.t('Deleting application failed. Please try again or contact support.', {}, { context: 'grants_handler_dialog' }));
             },
-            actionButtonCallbackIsAsync: true,
-            dialogTitle: Drupal.t('Delete application', {}, { context: 'grants_handler_dialog' }),
-            dialogIcon: 'alert-circle',
-            customSelector: 'dialog--danger',
-            enforceWait: true,
-          })
+          });
         });
       });
     },
   };
-})(Drupal);
+})(Drupal, once);
