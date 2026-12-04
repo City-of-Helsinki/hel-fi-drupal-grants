@@ -271,6 +271,7 @@ permissions:
   - 'schedule publishing of nodes'
   - 'select account cancellation method'
   - 'send performance traces to sentry'
+  - 'send sentry feedback'
   - 'set announcement published on date'
   - 'set landing_page published on date'
   - 'set page published on date'
