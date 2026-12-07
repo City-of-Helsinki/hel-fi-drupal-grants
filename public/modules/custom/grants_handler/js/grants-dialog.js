@@ -1,227 +1,249 @@
+/**
+ * @file
+ * Grants dialog.
+ */
 (function (Drupal) {
-  Drupal.dialogFunctions = {
+  const DIALOG_ID = 'helfi-dialog';
+
+  let openHandle = null;
+
+  /**
+   * Locks or unlocks page scrolling behind the dialog.
+   *
+   * @param {boolean} enable - Whether to lock scrolling.
+   */
+  const lockScroll = (enable) => {
+    if (enable) {
+      document.body.style.paddingRight = `${window.innerWidth - document.documentElement.clientWidth}px`;
+    } else {
+      document.body.style.removeProperty('padding-right');
+    }
+    document.documentElement.classList.toggle('noscroll', enable);
+  };
+
+  /**
+   * Creates a button element.
+   *
+   * @param {string} id - The element id.
+   * @param {string} className - The element class.
+   * @param {Object} attributes - Additional attributes.
+   *
+   * @return {HTMLButtonElement} The button.
+   */
+  const createButton = (id, className, attributes = {}) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = id;
+    button.className = className;
+    Object.entries(attributes).forEach(([name, value]) => button.setAttribute(name, value));
+    return button;
+  };
+
+  Drupal.grantsDialog = {
 
     /**
-     * Creates a dialog and appends it to the body.
+     * Opens a modal dialog.
      *
-     * @todo: The dialog implementation will be refactored in UHF-12503.
+     * @param {Object} options - The dialog options.
+     * @param {string} options.title - The dialog title.
+     * @param {string|Node} options.content - The dialog content. A string is
+     *   inserted as HTML, so it must be trusted (translated or server
+     *   rendered) markup.
+     * @param {string} options.variant - '' or 'danger'.
+     * @param {string} options.icon - Optional hel-icon name for the title.
+     * @param {string} options.className - Extra class for the <dialog>.
+     * @param {string} options.actionText - Text of the action button. The
+     *   button is omitted when empty.
+     * @param {string} options.actionIcon - Optional hel-icon name for the
+     *   action button.
+     * @param {Function} options.onAction - Called with the dialog handle when
+     *   the action button is clicked. May return a promise.
+     * @param {boolean} options.busyOnAction - Whether to lock the dialog and
+     *   show a throbber while onAction runs.
+     * @param {string} options.backText - Text of the secondary button that
+     *   closes the dialog. The button is omitted when empty.
+     * @param {string} options.closeText - Visually hidden label of the close
+     *   (X) button. The button is omitted when empty.
+     * @param {Function} options.onClose - Called once when the dialog closes,
+     *   however it was closed.
      *
-     * @param {string} dialogContent - The title displayed at the top of the
-     *   dialog.
-     * @param {string} dialogVariant - The variant for the dialog.
-     * @param {string} dialogIcon - The icon to display in the dialog header.
-     * @param {string} actionButtonText - The text for the "leave" button.
-     * @param {string} actionButtonIcon - The icon for the "action" button.
-     * @param {string} backButtonText - The text for the "back" button.
-     * @param {string} closeButtonText - The text for the "close" button that
-     *   closes the dialog.
-     * @param {string} dialogTitle - The title for the dialog.
-     *  If we want to override the default title
-     * @param {Function} actionButtonCallback - The function to execute when
-     *   the "action" button is clicked.
-     * @param {Function} actionButtonCallbackIsAsync - Whether the action 
-     *  button callback is asynchronous.
-     * @param {Function} closeButtonCallback
-     *  The function to execute when the "close" button is clicked.
-     * @param {Function} backButtonCallback
-     *  The function to execute when the "back" button is clicked.
-     * @param {Function} escapeButtonCallback
-     *  The function to execute when the "escape" button is clicked.
-     * @param {string} customSelector
-     *  If we want to add a custom class to the dialog container
-     * @param {boolean} enforceWait - Whether to enforce waiting when the
-     *  "action" button is clicked. This will show a throbber and disable all
-     *  buttons in the dialog.
+     * @return {{element: HTMLDialogElement, close: Function, setBusy: Function}}
      */
-    createDialog: ({
-      dialogContent,
-      dialogVariant = '',
-      dialogIcon = '',
-      actionButtonText,
-      actionButtonIcon = '',
-      backButtonText,
-      closeButtonText,
-      dialogTitle = Drupal.t('Attention', {}, { context: 'grants_handler' }),
-      actionButtonCallback = null,
-      actionButtonCallbackIsAsync = false,
-      closeButtonCallback = null,
-      backButtonCallback = null,
-      escapeButtonCallback = null,
-      customSelector = '',
-      enforceWait = false,
-    }) => {
-      const actionButtonHTML = actionButtonText &&
-        `<button
-          class="dialog__action-button"
-          id="helfi-dialog__action-button"
-          data-hds-component="button"
-          data-hds-variant="${dialogVariant || 'primary'}"
-          ${actionButtonIcon ? `data-hds-icon-start="${actionButtonIcon}"` : ''}
-        >
-          ${actionButtonText}
-        </button>`;
-      const backButtonHTML = backButtonText && `<button class="dialog__action-button" id="helfi-dialog__back-button" data-hds-component="button" data-hds-variant="secondary">${backButtonText}</button>`;
-      const closeButtonHTML = closeButtonText && `<button class="dialog__close-button" id="helfi-dialog__close-button"><span class="is-hidden">${closeButtonText}</span></button>`;
-      const dialogIconHTML = dialogIcon && `<span class="hel-icon hel-icon--${dialogIcon}" role="img" aria-hidden="true"></span>&nbsp;`;
-
-      const dialogHTML = `
-    <div class="dialog__container" id="helfi-dialog__container">
-      <div class="dialog__overlay"></div>
-      <dialog
-        class="dialog${dialogVariant ? ` dialog--${dialogVariant}` : ''}${customSelector ? ` ${customSelector}` : ''}"
-        id="helfi-dialog"
-        aria-labelledby="helfi-dialog__title"
-        aria-modal="true"
-      >
-        <div class="dialog__header">
-          ${closeButtonHTML}
-          <h2 class="dialog__title" id="helfi-dialog__title">${dialogIconHTML}${dialogTitle}</h2>
-        </div>
-        <div class="dialog__content">
-         ${dialogContent}
-        </div>
-        <div class="dialog__actions">
-          ${actionButtonHTML}
-          ${backButtonHTML}
-        </div>
-      </dialog>
-    </div>
-  `;
-
-      // TODO: Surveys use very similar javascript dialog implementation.
-      // This and the survey implementation could possibly be merged with some
-      // refactoring.
-
-      // Add the dialog to the body
-      document.body.insertAdjacentHTML('beforeend', dialogHTML);
-
-      Drupal.dialogFunctions.setBodyPaddingRight(true);
-
-      Drupal.dialogFunctions.toggleNoScroll(true);
-
-      const actionButton = document.getElementById('helfi-dialog__action-button');
-      const backButton = document.getElementById('helfi-dialog__back-button');
-      const closeButton = document.getElementById('helfi-dialog__close-button');
-      const dialog = document.getElementById('helfi-dialog__container');
-      const dialogFocusTrap = window.focusTrap.createFocusTrap('#helfi-dialog__container', {
-        initialFocus: () => '#helfi-dialog__title',
-      });
-      let waitingForAction = false;
-
-      // Activate the focus trap so that the user needs to react to the dialog.
-      dialogFocusTrap.activate();
-
-      // Add click event listener to action button
-      if (actionButtonCallback && actionButtonText) {
-        actionButton.addEventListener('click', () => {
-          Drupal.dialogFunctions.preActionButtonCallback(dialog, enforceWait);
-          if (actionButtonCallbackIsAsync) {
-            actionButtonCallback(dialog).then((callbackResult = null) => {
-              Drupal.dialogFunctions.postActionButtonCallback(dialog, dialogFocusTrap, callbackResult);
-            });
-          } else {
-            const callbackResult = actionButtonCallback(dialog);
-            Drupal.dialogFunctions.postActionButtonCallback(dialog, dialogFocusTrap, callbackResult);
-          }
-        });
+    open: ({
+      title = Drupal.t('Attention', {}, { context: 'grants_handler' }),
+      content = '',
+      variant = '',
+      icon = '',
+      className = '',
+      actionText = '',
+      actionIcon = '',
+      onAction = null,
+      busyOnAction = false,
+      backText = '',
+      closeText = '',
+      onClose = null,
+    } = {}) => {
+      if (openHandle) {
+        if (openHandle.element.open) {
+          return openHandle;
+        }
+        openHandle.close();
       }
 
-      // Add click event listener to back button
-      backButton.addEventListener('click', () => {
-        if (waitingForAction) {
-          return;
-        }
+      let busy = false;
 
-        dialogFocusTrap.deactivate();
-        // If we have a callback, execute it.
-        if (backButtonCallback) {
-          backButtonCallback();
-        }
-        Drupal.dialogFunctions.removeDialog(dialog);
-      });
+      const dialog = document.createElement('dialog');
+      dialog.id = DIALOG_ID;
+      dialog.className = ['dialog', 'grants-dialog', variant ? `dialog--${variant}` : '', className]
+        .filter(Boolean)
+        .join(' ');
+      dialog.setAttribute('aria-labelledby', `${DIALOG_ID}__title`);
 
-      // Add click event listener to close button
-      closeButton.addEventListener('click', () => {
-        if (waitingForAction) {
-          return;
-        }
+      const header = document.createElement('div');
+      header.className = 'dialog__header';
 
-        dialogFocusTrap.deactivate();
-        // If we have a callback, execute it.
-        if (closeButtonCallback) {
-          closeButtonCallback();
-        }
-        Drupal.dialogFunctions.removeDialog(dialog);
-      });
-
-      // Add event listener to ESC button to remove the dialog
-      document.body.addEventListener('keydown', function (event) {
-        if (waitingForAction) {
-          return;
-        }
-
-        if (event.key === 'Escape') {
-          // If we have a escapeButtonCallback, execute it also when pressing escape.
-          if (escapeButtonCallback) {
-            escapeButtonCallback();
-          }
-          Drupal.dialogFunctions.removeDialog(dialog);
-        }
-      });
-    },
-
-    preActionButtonCallback: (dialog, enforceWait) => {
-      if (enforceWait) {
-        waitingForAction = true;
-        Drupal.dialogFunctions.setThrobber(dialog);
+      let closeButton = null;
+      if (closeText) {
+        closeButton = createButton(`${DIALOG_ID}__close-button`, 'dialog__close-button');
+        const label = document.createElement('span');
+        label.className = 'is-hidden';
+        label.textContent = closeText;
+        closeButton.append(label);
+        header.append(closeButton);
       }
-    },
 
-    postActionButtonCallback: (dialog, dialogFocusTrap, callbackResult) => {
-      if (typeof callbackResult === 'function') {
-        callbackResult(dialog, dialogFocusTrap);
+      const titleElement = document.createElement('h2');
+      titleElement.className = 'dialog__title';
+      titleElement.id = `${DIALOG_ID}__title`;
+      titleElement.tabIndex = -1;
+      if (icon) {
+        const iconElement = document.createElement('span');
+        iconElement.className = `hel-icon hel-icon--${icon}`;
+        iconElement.setAttribute('role', 'img');
+        iconElement.setAttribute('aria-hidden', 'true');
+        titleElement.append(iconElement, ' ');
       }
-    },
+      titleElement.append(title);
+      header.append(titleElement);
 
-    setBodyPaddingRight: (enable) => {
-      if (enable) {
-        document.body.style.paddingRight = `${
-          window.innerWidth - document.documentElement.clientWidth
-        }px`;
+      const contentElement = document.createElement('div');
+      contentElement.className = 'dialog__content';
+      if (content instanceof Node) {
+        contentElement.append(content);
       } else {
-        document.body.style.removeProperty('padding-right');
+        contentElement.innerHTML = content;
       }
-    },
 
-    toggleNoScroll: (enable) => {
-      const root = document.documentElement;
-      root.classList.toggle('noscroll', enable);
-    },
+      const actions = document.createElement('div');
+      actions.className = 'dialog__actions';
 
-    removeDialog: (dialog) => {
-      dialog.remove();
-      Drupal.dialogFunctions.toggleNoScroll(false);
-      Drupal.dialogFunctions.setBodyPaddingRight(false);
-    },
+      let actionButton = null;
+      if (actionText) {
+        const attributes = {
+          'data-hds-component': 'button',
+          'data-hds-variant': variant || 'primary',
+        };
+        if (actionIcon) {
+          attributes['data-hds-icon-start'] = actionIcon;
+        }
+        actionButton = createButton(`${DIALOG_ID}__action-button`, 'dialog__action-button', attributes);
+        actionButton.textContent = actionText;
+        actions.append(actionButton);
+      }
 
-    setThrobber: (dialog) => {
-      dialog.querySelectorAll('button').forEach(button => {
-        button.setAttribute('disabled', true);
+      let backButton = null;
+      if (backText) {
+        backButton = createButton(`${DIALOG_ID}__back-button`, 'dialog__action-button', {
+          'data-hds-component': 'button',
+          'data-hds-variant': 'secondary',
+        });
+        backButton.textContent = backText;
+        actions.append(backButton);
+      }
+
+      dialog.append(header, contentElement, actions);
+
+      let closed = false;
+
+      const cleanUp = () => {
+        if (closed) {
+          return;
+        }
+        closed = true;
+        if (dialog.open) {
+          dialog.close();
+        }
+        dialog.remove();
+        document.removeEventListener('keydown', preventEscWhenBusy, true);
+        lockScroll(false);
+        openHandle = null;
+        if (onClose) {
+          onClose();
+        }
+      };
+
+      const handle = {
+        element: dialog,
+        close: cleanUp,
+
+        setBusy: (enable) => {
+          busy = enable;
+          // Disabling the focused button would drop focus out of the dialog.
+          if (enable && dialog.contains(document.activeElement)) {
+            titleElement.focus();
+          }
+          dialog.querySelectorAll('button').forEach((button) => {
+            button.disabled = enable;
+          });
+
+          const throbber = dialog.querySelector('.grants-dialog__throbber');
+          if (enable && !throbber && Drupal.theme?.ajaxProgressThrobber) {
+            dialog.insertAdjacentHTML(
+              'beforeend',
+              `<div class="grants-dialog__throbber">${Drupal.theme.ajaxProgressThrobber()}</div>`,
+            );
+          } else if (!enable && throbber) {
+            throbber.remove();
+          }
+        },
+      };
+
+      actionButton?.addEventListener('click', async () => {
+        if (busy || !onAction) {
+          return;
+        }
+        if (busyOnAction) {
+          handle.setBusy(true);
+        }
+        try {
+          await onAction(handle);
+        } catch (error) {
+          console.error(error);
+          handle.setBusy(false);
+        }
       });
 
-      if (Drupal.theme?.ajaxProgressThrobber) {
-        dialog.insertAdjacentHTML('beforeend', '<div id="js-dialog-progress-throbber">' + Drupal.theme.ajaxProgressThrobber() + '</div>');
-      }
-    },
+      backButton?.addEventListener('click', () => !busy && handle.close());
+      closeButton?.addEventListener('click', () => !busy && handle.close());
 
-    removeThrobber: (dialog) => {
-      dialog.querySelectorAll('button').forEach(button => {
-        button.removeAttribute('disabled');
-      });
+      const preventEscWhenBusy = (event) => {
+        if (busy && event.key === 'Escape') {
+          event.preventDefault();
+        }
+      };
+      dialog.addEventListener('cancel', (event) => busy && event.preventDefault());
+      document.addEventListener('keydown', preventEscWhenBusy, true);
 
-      if (Drupal.theme?.ajaxProgressThrobber) {
-        dialog.querySelector('#js-dialog-progress-throbber').remove();
-      }
+      // Closed by the browser, e.g. with Esc.
+      dialog.addEventListener('close', cleanUp);
+
+      document.body.append(dialog);
+      lockScroll(true);
+      dialog.showModal();
+      titleElement.focus();
+      openHandle = handle;
+
+      return handle;
     },
   };
 })(Drupal);
