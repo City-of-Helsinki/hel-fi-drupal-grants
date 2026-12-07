@@ -48,14 +48,14 @@ application-timeout-message:
 
 # Grants Dialog
 grants-dialog:
-  version: 2.0.0
+  version: HELFI_DEPLOYMENT_IDENTIFIER
   js:
     js/grants-dialog.js: { }
   dependencies:
     - core/drupal
 
 application-copy-dialog:
-  version: 2.0.0
+  version: HELFI_DEPLOYMENT_IDENTIFIER
   js:
     js/application-copy-dialog.js: {}
   dependencies:
@@ -65,7 +65,7 @@ application-copy-dialog:
     - grants_handler/grants-dialog
 
 application-delete-draft-dialog:
-  version: 2.0.0
+  version: HELFI_DEPLOYMENT_IDENTIFIER
   js:
     js/application-delete-draft-dialog.js: {}
   dependencies:
