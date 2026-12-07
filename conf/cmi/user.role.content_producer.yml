@@ -136,6 +136,7 @@ permissions:
   - 'revert service revisions'
   - 'schedule publishing of nodes'
   - 'send performance traces to sentry'
+  - 'send sentry feedback'
   - 'set announcement published on date'
   - 'set landing_page published on date'
   - 'set page published on date'

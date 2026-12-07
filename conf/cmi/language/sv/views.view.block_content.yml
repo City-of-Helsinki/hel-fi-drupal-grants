@@ -13,7 +13,7 @@ display:
           label: 'Typ av block'
           separator: ', '
         changed:
-          label: Uppdaterad
+          label: 'Uppdaterad av användare'
         operations:
           label: Funktioner
       pager:
