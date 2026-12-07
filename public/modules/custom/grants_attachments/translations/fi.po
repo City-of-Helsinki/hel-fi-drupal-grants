@@ -14,7 +14,7 @@ msgid "Attachment will be delivered at later time"
 msgstr "Liite toimitetaan myöhemmin"
 
 msgctxt "grants_attachments"
-msgid "Attachment already delivered"
+msgid "The attachment has been submitted as a single file or with another application"
 msgstr "Liite on toimitettu yhtenä tiedostona tai toisen hakemuksen yhteydessä"
 
 msgctxt "grants_attachments"

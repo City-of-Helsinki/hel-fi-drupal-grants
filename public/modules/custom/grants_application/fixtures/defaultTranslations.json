@@ -688,7 +688,7 @@
     "other_attachment_fieldset.title": {
       "en": "Other attachments",
       "fi": "Muut liitteet",
-      "sv": "Annan bilagar"
+      "sv": "Andra bilagor"
     },
     "other_attachment_fieldset.ui_help": {
       "en": "One file only.\nRecommended size under 2 MB, maximum 20 MB.",

@@ -180,7 +180,11 @@ export const FileInput = ({
     } else if (!isSimple && isDeliveredLater) {
       previewValue = Drupal.t('Attachment will be delivered at later time', {}, { context: 'grants_attachments' });
     } else if (!isSimple && isIncludedInOtherFile) {
-      previewValue = Drupal.t('Attachment already delivered', {}, { context: 'grants_attachments' });
+      previewValue = Drupal.t(
+        'The attachment has been submitted as a single file or with another application',
+        {},
+        { context: 'grants_attachments' },
+      );
     }
     return <PreviewInput value={previewValue} label={label} uiSchema={uiSchema} />;
   }
@@ -381,7 +385,11 @@ export const FileInput = ({
         checked={isIncludedInOtherFile || false}
         disabled={readonly || isEmptyPreview || Boolean(defaultValue.length)}
         id={`${name}-included-in-other-file`}
-        label={Drupal.t('Attachment already delivered', {}, { context: 'grants_attachments' })}
+        label={Drupal.t(
+          'The attachment has been submitted as a single file or with another application',
+          {},
+          { context: 'grants_attachments' },
+        )}
         onChange={(e: ChangeEvent<HTMLInputElement>) => {
           onChange({
             ...formData,
