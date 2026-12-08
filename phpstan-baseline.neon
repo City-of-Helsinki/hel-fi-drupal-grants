@@ -7021,12 +7021,6 @@ parameters:
 			path: public/modules/custom/grants_industries/grants_industries.module
 
 		-
-			message: '#^Cannot access offset int\<0, max\> on bool\|Drupal\\Core\\StringTranslation\\TranslatableMarkup\|non\-empty\-list\<non\-empty\-array\<string, non\-empty\-array\<string, array\<int\|string, Drupal\\Core\\StringTranslation\\TranslatableMarkup\|string\|null\>\|Drupal\\Core\\StringTranslation\\TranslatableMarkup\|int\|string\>\|string\>\>\|string\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: public/modules/custom/grants_industries/src/Form/SettingsForm.php
-
-		-
 			message: '#^Method Drupal\\grants_industries\\Form\\SettingsForm\:\:addOne\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -11717,24 +11711,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: public/modules/custom/grants_profile/src/Form/GrantsProfileFormPrivatePerson.php
-
-		-
-			message: '#^Cannot access offset ''add_official'' on ''\</div\>''\|''\<div id\="officials…''\|''container''\|''h4''\|array\<int\|string, non\-empty\-array\<string, non\-empty\-array\<string, mixed\>\|Drupal\\Core\\StringTranslation\\TranslatableMarkup\|string\>\|string\>\|Drupal\\Core\\StringTranslation\\TranslatableMarkup\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: public/modules/custom/grants_profile/src/Form/GrantsProfileFormRegisteredCommunity.php
-
-		-
-			message: '#^Cannot access offset ''official'' on ''\</div\>''\|''\<div id\="officials…''\|''container''\|''h4''\|non\-empty\-array\<int\|string, non\-empty\-array\<string, non\-empty\-array\<string, mixed\>\|Drupal\\Core\\StringTranslation\\TranslatableMarkup\|string\>\|string\>\|Drupal\\Core\\StringTranslation\\TranslatableMarkup\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: public/modules/custom/grants_profile/src/Form/GrantsProfileFormRegisteredCommunity.php
-
-		-
-			message: '#^Cannot access offset ''official'' on non\-empty\-array\<int\|string, non\-empty\-array\<string, non\-empty\-array\<string, mixed\>\|Drupal\\Core\\StringTranslation\\TranslatableMarkup\|string\>\|string\>\|Drupal\\Core\\StringTranslation\\TranslatableMarkup\|string\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: public/modules/custom/grants_profile/src/Form/GrantsProfileFormRegisteredCommunity.php
 
 		-
 			message: '#^Dead catch \- Drupal\\grants_profile\\ProfileFetchTimeoutException is never thrown in the try block\.$#'

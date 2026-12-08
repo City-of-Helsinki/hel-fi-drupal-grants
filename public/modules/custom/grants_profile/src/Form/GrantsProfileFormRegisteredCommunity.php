@@ -558,7 +558,8 @@ later when completing the grant application.',
     ?string $newItem,
   ) {
 
-    $form['officialWrapper'] = [
+    /** @var array<int|string, mixed> $officialWrapper */
+    $officialWrapper = [
       '#type' => 'container',
       '#title' => $this->t('Persons responsible for operations', [], $this->tOpts),
       '#title_tag' => 'h4',
@@ -581,7 +582,7 @@ later when completing the grant application.',
         $official['official_id'] = $this->uuid->generate();
       }
 
-      $form['officialWrapper'][$delta]['official'] = [
+      $officialWrapper[$delta]['official'] = [
         '#type' => 'fieldset',
         '#attributes' => [
           'class' => [
@@ -646,7 +647,7 @@ later when completing the grant application.',
     if ($newItem == 'officialWrapper') {
       $nextDelta = isset($delta) ? $delta + 1 : 0;
 
-      $form['officialWrapper'][$nextDelta]['official'] = [
+      $officialWrapper[$nextDelta]['official'] = [
         '#type' => 'fieldset',
         '#attributes' => [
           'class' => [
@@ -704,7 +705,7 @@ later when completing the grant application.',
       $formState->setValue('newItem', NULL);
     }
 
-    $form['officialWrapper']['actions']['add_official'] = [
+    $officialWrapper['actions']['add_official'] = [
       '#type' => 'submit',
       '#value' => $this
         ->t('Add official', [], $this->tOpts),
@@ -722,6 +723,8 @@ later when completing the grant application.',
       '#prefix' => '<div class="profile-add-more"">',
       '#suffix' => '</div>',
     ];
+
+    $form['officialWrapper'] = $officialWrapper;
   }
 
   /**
