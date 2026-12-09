@@ -320,8 +320,6 @@ export const ObjectFieldTemplate = ({ idSchema, properties, schema, uiSchema }: 
 
     return (
       <>
-        {/* @todo fix when rebuilding styles  */}
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
         {!hideName &&
           (printableName || title) &&
           (printableName ? (
@@ -432,7 +430,9 @@ export const FieldTemplate = (props: FieldTemplateProps) => {
     ? `${props.classNames ?? ''} hdbt-form--field hdbt-form--field--${fieldType}`.trim()
     : props.classNames;
 
-  return <DefaultFieldTemplate {...props} classNames={classNames} />;
+  const displayLabel = schema.type === 'array' ? false : props.displayLabel;
+
+  return <DefaultFieldTemplate {...props} classNames={classNames} displayLabel={displayLabel} />;
 };
 
 export const ButtonTemplate = ({ icon, children, registry, uiSchema, ...props }: IconButtonProps) => (

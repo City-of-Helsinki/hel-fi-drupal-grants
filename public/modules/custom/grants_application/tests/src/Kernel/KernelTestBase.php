@@ -66,7 +66,7 @@ class KernelTestBase extends CoreKernelTestBase {
     $this->installEntitySchema('taxonomy_term');
     $this->installEntitySchema('application_metadata');
     $this->installSchema('system', ['sequences']);
-    $this->installConfig(['grants_application']);
+    $this->installConfig(['user', 'grants_application']);
   }
 
 }

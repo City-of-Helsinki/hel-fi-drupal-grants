@@ -15,8 +15,10 @@ import { useAtomCallback } from 'jotai/utils';
 import { type ChangeEvent, type ComponentPropsWithRef, type FocusEvent, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { defaultCheckboxStyle } from '@/react/common/constants/checkboxStyle';
+import { defaultDatePickerStyle } from '@/react/common/constants/datePickerStyle';
 import { defaultRadioButtonStyle } from '@/react/common/constants/radioButtonStyle';
-import { defaultSelectTheme } from '@/react/common/constants/selectTheme';
+import { defaultMultiSelectTheme, defaultSelectTheme } from '@/react/common/constants/selectTheme';
+import { getCurrentLanguage } from '@/react/common/helpers/GetCurrentLanguage';
 import { formatHDSDate, formatHTMLDate } from '@/react/common/helpers/dateUtils';
 import { htmlToReact } from '@/react/common/helpers/htmlToReact';
 import { InfoField } from './ApplicantInfo';
@@ -29,7 +31,14 @@ import {
   isReadOnlyAtom,
   shouldRenderPreviewAtom,
 } from '../store';
-import { ALLOWED_HTML_TAGS, formatErrors, getTooltip, numberIsTooLarge, sanitizeNumericInput } from '../utils';
+import {
+  ALLOWED_HTML_TAGS,
+  formatErrors,
+  getTooltip,
+  numberIsTooLarge,
+  sanitizeNumericInput,
+  sortSelectOptions,
+} from '../utils';
 
 export const PreviewInput = ({
   value,
@@ -247,21 +256,40 @@ export const SelectWidget = ({
   const isReadOnly = useAtomValue(isReadOnlyAtom);
 
   if (shouldRenderPreview) {
-    const optionLabel = options.enumOptions?.find((item) => {
-      return item.value === String(value);
-    })?.label;
-    const renderedValue = optionLabel ?? value;
+    const getOptionLabel = (item: unknown) =>
+      options.enumOptions?.find((option) => String(option.value) === String(item))?.label ?? String(item);
 
-    return <PreviewInput value={renderedValue} label={label} uiSchema={uiSchema} />;
+    const getRenderedValue = () => {
+      if (Array.isArray(value)) {
+        return value.length ? value.map(getOptionLabel) : undefined;
+      }
+
+      return value === undefined || value === null ? undefined : getOptionLabel(value);
+    };
+
+    return <PreviewInput value={getRenderedValue()} label={label} uiSchema={uiSchema} />;
   }
+
+  // ui:options.sortOptions sorts the options by their translated label, with
+  // the values in ui:options.sortLast kept at the end.
+  const { sortOptions, sortLast } = uiSchema?.['ui:options'] ?? {};
+  const selectOptions = sortOptions
+    ? sortSelectOptions(
+        options?.enumOptions ?? [],
+        drupalSettings.path.currentLanguage,
+        Array.isArray(sortLast) ? sortLast : [],
+      )
+    : (options?.enumOptions ?? []);
 
   return (
     <Select
       className='hdbt-form--select'
+      clearable={multiple}
       disabled={readonly || isReadOnly}
       id={id}
       invalid={Boolean(rawErrors?.length)}
       multiSelect={multiple}
+      noTags
       onBlur={() => null}
       onChange={(newValue: Option[]) => {
         if (!newValue.length) {
@@ -276,15 +304,16 @@ export const SelectWidget = ({
         onChange(newValue[0].value);
       }}
       onFocus={() => null}
-      options={options?.enumOptions ?? []}
+      options={selectOptions}
       required={required}
       texts={{
         assistive,
         error: rawErrors ? formatErrors(rawErrors) : undefined,
         label: label ?? '',
+        language: getCurrentLanguage(drupalSettings.path.currentLanguage),
         placeholder: t('select.placeholder'),
       }}
-      theme={defaultSelectTheme}
+      theme={multiple ? defaultMultiSelectTheme : defaultSelectTheme}
       tooltip={getTooltip(uiSchema)}
       value={value}
     />
@@ -526,6 +555,7 @@ export const DateWidget = ({ id, label, onChange, rawErrors, required, uiSchema,
         language: currentLanguage,
         onChange: handleChange,
         required,
+        style: defaultDatePickerStyle,
         tooltip: getTooltip(uiSchema),
         value: formattedValue,
       } as ComponentPropsWithRef<typeof DateInput>)}

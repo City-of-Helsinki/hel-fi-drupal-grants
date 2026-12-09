@@ -93,10 +93,6 @@ class GrantsProfileFormRegisteredCommunity extends GrantsProfileFormBase {
       return [];
     }
 
-    if ($grantsProfile == NULL) {
-      return [];
-    }
-
     $isNewGrantsProfile = $grantsProfile->getTransactionId();
 
     // Handle multiple editors.
@@ -277,28 +273,28 @@ later when completing the grant application.',
   /**
    * {@inheritdoc}
    */
-  public function validateForm(array &$form, FormStateInterface $formState) {
+  public function validateForm(array &$form, FormStateInterface $form_state) {
 
-    $triggeringElement = $formState->getTriggeringElement();
+    $triggeringElement = $form_state->getTriggeringElement();
 
-    if ($this->validateFormActions($triggeringElement, $formState)) {
+    if ($this->validateFormActions($triggeringElement, $form_state)) {
       return;
     }
 
-    $storage = $formState->getStorage();
+    $storage = $form_state->getStorage();
     /** @var \Drupal\helfi_atv\AtvDocument $grantsProfileDocument */
     $grantsProfileDocument = $storage['profileDocument'];
 
     if (!$grantsProfileDocument) {
       $this->messenger()->addError($this->t('grantsProfileContent not found!', [], $this->tOpts));
-      $formState->setErrorByName(NULL, $this->t('grantsProfileContent not found!', [], $this->tOpts));
+      $form_state->setErrorByName(NULL, $this->t('grantsProfileContent not found!', [], $this->tOpts));
       return;
     }
 
     $grantsProfileContent = $grantsProfileDocument->getContent();
 
-    $values = $formState->getValues();
-    $input = $formState->getUserInput();
+    $values = $form_state->getValues();
+    $input = $form_state->getUserInput();
 
     $addressArrayKeys = [];
     $officialArrayKeys = [];
@@ -332,21 +328,21 @@ later when completing the grant application.',
     $values = $this->cleanUpFormValues($values, $input, $storage);
 
     // Set clean values to form state.
-    $formState->setValues($values);
+    $form_state->setValues($values);
 
     $this->profileContentFromWrappers($values, $grantsProfileContent);
 
-    $this->validateBankAccounts($values, $formState);
-    $this->validateOfficials($values, $formState);
+    $this->validateBankAccounts($values, $form_state);
+    $this->validateOfficials($values, $form_state);
 
-    parent::validateForm($form, $formState);
+    parent::validateForm($form, $form_state);
 
     $grantsProfileDefinition = GrantsProfileRegisteredCommunityDefinition::create(
       'grants_profile_registered_community');
     $this->handleViolations(
       $grantsProfileDefinition,
       $grantsProfileContent,
-      $formState,
+      $form_state,
       $form,
       $addressArrayKeys,
       $officialArrayKeys,
@@ -562,7 +558,8 @@ later when completing the grant application.',
     ?string $newItem,
   ) {
 
-    $form['officialWrapper'] = [
+    /** @var array<int|string, mixed> $officialWrapper */
+    $officialWrapper = [
       '#type' => 'container',
       '#title' => $this->t('Persons responsible for operations', [], $this->tOpts),
       '#title_tag' => 'h4',
@@ -585,7 +582,7 @@ later when completing the grant application.',
         $official['official_id'] = $this->uuid->generate();
       }
 
-      $form['officialWrapper'][$delta]['official'] = [
+      $officialWrapper[$delta]['official'] = [
         '#type' => 'fieldset',
         '#attributes' => [
           'class' => [
@@ -650,7 +647,7 @@ later when completing the grant application.',
     if ($newItem == 'officialWrapper') {
       $nextDelta = isset($delta) ? $delta + 1 : 0;
 
-      $form['officialWrapper'][$nextDelta]['official'] = [
+      $officialWrapper[$nextDelta]['official'] = [
         '#type' => 'fieldset',
         '#attributes' => [
           'class' => [
@@ -708,7 +705,7 @@ later when completing the grant application.',
       $formState->setValue('newItem', NULL);
     }
 
-    $form['officialWrapper']['actions']['add_official'] = [
+    $officialWrapper['actions']['add_official'] = [
       '#type' => 'submit',
       '#value' => $this
         ->t('Add official', [], $this->tOpts),
@@ -726,6 +723,8 @@ later when completing the grant application.',
       '#prefix' => '<div class="profile-add-more"">',
       '#suffix' => '</div>',
     ];
+
+    $form['officialWrapper'] = $officialWrapper;
   }
 
   /**

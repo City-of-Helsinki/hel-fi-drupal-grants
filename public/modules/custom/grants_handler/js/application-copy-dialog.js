@@ -1,36 +1,25 @@
-(function (Drupal) {
+(function (Drupal, drupalSettings, once) {
   Drupal.behaviors.copyApplicationModalForm = {
-    attach: function (context, settings) {
-      const triggerButton = document.getElementById('copy-application-button');
+    attach: function (context) {
+      once('copy-application-dialog', '#copy-application-button', context).forEach((triggerButton) => {
+        triggerButton.addEventListener('click', function (event) {
+          event.preventDefault();
 
-      triggerButton.addEventListener('click', function (event) {
+          const { htmlContent, copyUrl } = drupalSettings.grants_handler;
 
-        event.preventDefault();
-
-        const htmlContent = drupalSettings.grants_handler.htmlContent;
-        const copyUrl = drupalSettings.grants_handler.copyUrl;
-
-        Drupal.dialogFunctions.createDialog({
-          dialogContent: htmlContent,
-          actionButtonText: Drupal.t('Copy application'),
-          backButtonText: Drupal.t('Close', {}, { context: 'grants_handler' }),
-          closeButtonText: Drupal.t('Close', {}, { context: 'grants_handler' }),
-          actionButtonCallback: () => {
-            // Redirect to a new URL
-            window.location.href = copyUrl;
-            /*
-            We probably should handle the whole copy process here, but for
-            now we just redirect to the copy URL.
-
-            Much better UX would be to show spinner here while copying
-            application and then redirect when it's ready
-
-             */
-          },
-          dialogTitle: Drupal.t('Copy application'),
-          customSelector: 'application-copy-dialog'
-        })
+          Drupal.grantsDialog.open({
+            title: Drupal.t('Copy application'),
+            content: htmlContent,
+            className: 'application-copy-dialog',
+            actionText: Drupal.t('Copy application'),
+            backText: Drupal.t('Close', {}, { context: 'grants_handler' }),
+            closeText: Drupal.t('Close', {}, { context: 'grants_handler' }),
+            onAction: () => {
+              window.location.href = copyUrl;
+            },
+          });
+        });
       });
     },
   };
-})(Drupal);
+})(Drupal, drupalSettings, once);

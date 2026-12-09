@@ -23,27 +23,29 @@ import { PreviewInput } from './Input';
 
 type ATVFile = { fileId: number; fileName: string; fileType: string; href: string; size: number };
 
-type PersistedFile = ATVFile & {
+type PersistedFile = Omit<ATVFile, 'href'> & {
   integrationID: string;
   isDeliveredLater?: boolean;
   isIncludedInOtherFile?: boolean;
   isNewAttachment?: boolean;
 };
 
-async function uploadFiles(
+/**
+ * Upload a single file to the application's ATV document.
+ *
+ * The backend reads one file per request, so each file gets its own request.
+ */
+async function uploadFile(
   field: string,
   applicationNumber: string,
   token: string,
-  files: File[],
+  file: File,
   fileType: number,
-): Promise<ATVFile | null> {
-  if (!files.length) {
-    return null;
-  }
+): Promise<ATVFile> {
   const formData = new FormData();
 
   formData.append('fieldName', field);
-  files.forEach((file) => formData.append('file', file));
+  formData.append('file', file);
 
   const response = await fetch(`/${drupalSettings.path.currentLanguage}/application/${applicationNumber}/upload`, {
     method: 'POST',
@@ -52,12 +54,22 @@ async function uploadFiles(
   });
 
   if (!response.ok) {
-    const result = await response.json();
+    const result = await response.json().catch(() => null);
     throw new Error(result?.error ?? 'File upload failed');
   }
 
   return { ...(await response.json()), fileType };
 }
+
+const toPersistedFile = ({ href: integrationID, ...rest }: ATVFile): PersistedFile => ({
+  integrationID,
+  isDeliveredLater: false,
+  isIncludedInOtherFile: false,
+  isNewAttachment: true,
+  ...rest,
+});
+
+const MAX_FILES = 10;
 
 const filesFromATVData = (value?: ATVFile): File[] => {
   if (!value?.fileName) {
@@ -168,146 +180,134 @@ export const FileInput = ({
     } else if (!isSimple && isDeliveredLater) {
       previewValue = Drupal.t('Attachment will be delivered at later time', {}, { context: 'grants_attachments' });
     } else if (!isSimple && isIncludedInOtherFile) {
-      previewValue = Drupal.t('Attachment already delivered', {}, { context: 'grants_attachments' });
+      previewValue = Drupal.t(
+        'The attachment has been submitted as a single file or with another application',
+        {},
+        { context: 'grants_attachments' },
+      );
     }
     return <PreviewInput value={previewValue} label={label} uiSchema={uiSchema} />;
   }
 
-  const handleResponseError = async (response: Response) => {
-    const json = await response.json();
+  const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-    if (!json?.error) {
-      throw new Error('Failed to remove file');
+  /**
+   * Show error notifications and reset the HDS FileInput.
+   */
+  const notifyErrors = (label: string, messages: string[]) => {
+    if (!messages.length) {
+      return;
     }
 
-    pushNotification({ children: <div>{json.error}</div>, label: t('file_removal_failed.title'), type: 'error' });
-
-    // Force re-render to reset the FileInput state
+    for (const message of messages) {
+      pushNotification({ children: <div>{message}</div>, label, type: 'error' });
+    }
     setRefreshKey((prevKey) => prevKey + 1);
   };
 
-  const handleRemoval = async (existingData: PersistedFile | undefined, multiple: boolean = false) => {
+  /**
+   * Delete a persisted file from ATV.
+   *
+   * @return null on success (or if the file was never uploaded), otherwise an
+   *   error message.
+   */
+  const deleteFile = async (existingData: PersistedFile | undefined): Promise<string | null> => {
     if (!existingData?.integrationID) {
-      onChange(undefined);
-      return;
+      return null;
     }
 
     const fileUrl = new URL(existingData.integrationID);
-    const pathSemgments = fileUrl.pathname.split('/').filter(Boolean);
-    const attachmentId = pathSemgments.pop();
-    const response = await fetch(
-      `/${drupalSettings.path.currentLanguage}/application/${applicationNumber}/delete/${attachmentId}`,
-      {
-        method: 'POST',
-        headers: { 'X-CSRF-Token': token },
-      },
-    );
+    const attachmentId = fileUrl.pathname.split('/').filter(Boolean).pop();
 
-    if (!response.ok) {
-      handleResponseError(response);
-      return;
+    try {
+      const response = await fetch(
+        `/${drupalSettings.path.currentLanguage}/application/${applicationNumber}/delete/${attachmentId}`,
+        {
+          method: 'POST',
+          headers: { 'X-CSRF-Token': token },
+        },
+      );
+
+      if (!response.ok) {
+        const json = await response.json().catch(() => null);
+        return json?.error ?? 'Failed to remove file';
+      }
+    } catch (error) {
+      return errorMessage(error);
     }
 
-    // Remove all if only one file can be added.
-    if (!multiple) {
-      onChange(undefined);
-    }
+    return null;
   };
 
+  /**
+   * Upload/delete handler for a single file field.
+   */
   const handleChange = async (files: File[], existingData: PersistedFile | undefined) => {
+    const deleteError = await deleteFile(existingData);
+    if (deleteError) {
+      notifyErrors(t('file_removal_failed.title'), [deleteError]);
+      return;
+    }
+
     if (!files.length) {
-      handleRemoval(existingData);
+      onChange(undefined);
       return;
     }
 
-    const result = await uploadFiles(name, applicationNumber, token, files, fileType);
-
-    if (!result) {
-      return;
+    try {
+      const result = await uploadFile(name, applicationNumber, token, files[0], fileType);
+      onChange(toPersistedFile(result));
+    } catch (error) {
+      // The previous file has already been deleted, so clear the field.
+      onChange(undefined);
+      notifyErrors(t('file_upload_failed.title'), [errorMessage(error)]);
     }
-
-    const { href: integrationID, ...rest } = result;
-
-    onChange({
-      integrationID,
-      isDeliveredLater: false,
-      isIncludedInOtherFile: false,
-      isNewAttachment: true,
-      ...rest,
-    });
   };
 
   /**
    * Upload/delete handler for a file upload field accepting multiple file uploads.
    */
   const handleMultiple = async (files: File[], existingData: { files: PersistedFile[] } | undefined) => {
-    const existingFileCount = existingData?.files?.length ?? 0;
+    const existingFiles = existingData?.files ?? [];
 
-    // Remove a file from rjsf-data.
-    if (existingFileCount > files?.length) {
-      const existingFiles: PersistedFile[] = [];
-      existingData?.files?.forEach((existingItem) => {
-        const file = files.find((file) => file.name === existingItem.fileName);
-        if (!file) {
-          handleRemoval(existingItem, true);
-        } else {
-          existingFiles.push(existingItem);
-        }
-      });
+    if (existingFiles.length > files.length) {
+      const removed = existingFiles.filter((item) => !files.some((file) => file.name === item.fileName));
+      const results = await Promise.all(removed.map((item) => deleteFile(item)));
+      const failed = removed.filter((_, i) => results[i] !== null);
 
-      // Read the existing files to the json.
-      onChange({ files: existingFiles });
+      onChange({ files: existingFiles.filter((item) => !removed.includes(item) || failed.includes(item)) });
+      notifyErrors(
+        t('file_removal_failed.title'),
+        results.filter((result): result is string => result !== null),
+      );
       return;
     }
 
-    if (existingFileCount >= 10) {
-      pushNotification({
-        children: <div>{t('too_many_files.title')}</div>,
-        label: t('too_many_files.title'),
-        type: 'error',
-      });
+    const newFiles = files.slice(existingFiles.length);
 
-      onChange({ files: existingData?.files });
-      // defaultValue = existingData?.files;
-      setRefreshKey((prevKey) => prevKey + 1);
+    if (!newFiles.length) {
       return;
     }
 
-    let result = null;
-    try {
-      result = await uploadFiles(name, applicationNumber, token, files, fileType);
-    } catch (error) {
-      pushNotification({
-        children: <div>{error instanceof Error ? error.message : String(error)}</div>,
-        label: t('file_upload_failed.title'),
-        type: 'error',
-      });
-
-      setRefreshKey((prevKey) => prevKey + 1);
+    if (existingFiles.length + newFiles.length > MAX_FILES) {
+      notifyErrors(t('too_many_files.title'), [t('too_many_files.title')]);
       return;
     }
 
-    if (!result) {
-      return;
+    const uploaded: PersistedFile[] = [];
+    const errors: string[] = [];
+    for (const file of newFiles) {
+      try {
+        uploaded.push(toPersistedFile(await uploadFile(name, applicationNumber, token, file, fileType)));
+      } catch (error) {
+        errors.push(errorMessage(error));
+      }
     }
 
-    const { href: integrationID, ...rest } = result;
-    const newFile = {
-      integrationID,
-      isDeliveredLater: false,
-      isIncludedInOtherFile: false,
-      isNewAttachment: true,
-      ...rest,
-    };
-
-    // Add old&new files to the rjsf-data.
-    const allFiles: any = [];
-    existingData?.files?.forEach((item) => {
-      allFiles.push(item);
-    });
-    allFiles.push(newFile);
-
-    onChange({ files: allFiles });
+    if (uploaded.length) {
+      onChange({ files: [...existingFiles, ...uploaded] });
+    }
+    notifyErrors(t('file_upload_failed.title'), errors);
   };
 
   const inputElement = multipleFiles ? (
@@ -385,7 +385,11 @@ export const FileInput = ({
         checked={isIncludedInOtherFile || false}
         disabled={readonly || isEmptyPreview || Boolean(defaultValue.length)}
         id={`${name}-included-in-other-file`}
-        label={Drupal.t('Attachment already delivered', {}, { context: 'grants_attachments' })}
+        label={Drupal.t(
+          'The attachment has been submitted as a single file or with another application',
+          {},
+          { context: 'grants_attachments' },
+        )}
         onChange={(e: ChangeEvent<HTMLInputElement>) => {
           onChange({
             ...formData,
