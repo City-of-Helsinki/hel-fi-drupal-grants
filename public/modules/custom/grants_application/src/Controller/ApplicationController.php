@@ -940,7 +940,7 @@ final class ApplicationController extends ControllerBase {
    * User may send messages for this application.
    *
    * @param string $status
-   *   The status
+   *   The status.
    *
    * @return bool
    *   User may send messages.
