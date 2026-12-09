@@ -179,11 +179,11 @@ class GrantsHandlerSubmissionStorage extends WebformSubmissionStorage {
       $this->data[$submission->id()] = $appData;
     }
     catch (\Exception $exception) {
-      $isOmaAsiointi = in_array($this->routeMatch->getRouteName(), [
+      $isApplicationList = in_array($this->routeMatch->getRouteName(), [
         'grants_oma_asiointi.front',
         'grants_oma_asiointi.applications_list',
       ], TRUE);
-      $logLevel = $isOmaAsiointi ? LogLevel::NOTICE : LogLevel::ERROR;
+      $logLevel = $isApplicationList ? LogLevel::NOTICE : LogLevel::ERROR;
 
       $this->loggerFactory->get('GrantsHandlerSubmissionStorage')
         ->log(
