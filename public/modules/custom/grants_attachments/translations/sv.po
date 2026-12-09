@@ -14,8 +14,8 @@ msgid "Attachment will be delivered at later time"
 msgstr "Bilagan skickas senare"
 
 msgctxt "grants_attachments"
-msgid "Attachment already delivered"
-msgstr "Bilagan har lämnats in tidigare"
+msgid "The attachment has been submitted as a single file or with another application"
+msgstr "Bilagan har lämnats in som en fil eller i samband med en annan ansökan"
 
 msgctxt "grants_attachments"
 msgid "You cannot send file and have it delivered later"

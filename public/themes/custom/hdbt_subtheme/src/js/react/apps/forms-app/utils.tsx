@@ -391,8 +391,7 @@ export function* findFieldsOfType(element: unknown, type: string, prefix: string
   if (isObject && (element as Record<string, unknown>)['ui:field'] === type) {
     yield prefix;
   } else if (isObject) {
-    // Functional loops mess mess up generator function, so use for - of loop here.
-    // eslint-disable-next-line no-restricted-syntax
+    // Functional loops mess up generator function, so use for - of loop here.
     for (const [key, value] of Object.entries(element)) {
       yield* findFieldsOfType(value, type, prefix.length ? `${prefix}.${key}` : key);
     }
@@ -415,7 +414,6 @@ export function* findFieldsWithOption(element: unknown, option: string, prefix: 
     yield prefix;
   } else if (isObject) {
     // Functional loops mess up generator function, so use for - of loop here.
-    // eslint-disable-next-line no-restricted-syntax
     for (const [key, value] of Object.entries(element)) {
       yield* findFieldsWithOption(value, option, prefix.length ? `${prefix}.${key}` : key);
     }
@@ -473,13 +471,27 @@ export const getSubventionSum = (formData: RJSFFormData, subventionFields: strin
  * Sum numeric values of the given fields.
  *
  * Empty and non-numeric values count as zero. Comma decimal separators are accepted.
+ * A `[]` in the path sums the rest of the path over every item of that array,
+ * e.g. 'step.section.rows[].amount'.
  *
  * @param {object} formData - Form data
  * @param {string[]} fields - Root-relative dot paths, e.g. 'step.section.field'
  * @return {number} - Total sum
  */
-export const sumFieldValues = (formData: RJSFFormData, fields: string[]) =>
+export const sumFieldValues = (formData: RJSFFormData, fields: string[]): number =>
   fields.reduce((acc, field) => {
+    const [arrayPath, ...rest] = field.split('[].');
+    if (rest.length) {
+      const items = getNestedSchemaProperty(formData, `.${arrayPath}`);
+      return Array.isArray(items)
+        ? acc +
+            sumFieldValues(
+              { items } as RJSFFormData,
+              items.map((_, index) => `items.${index}.${rest.join('[].')}`),
+            )
+        : acc;
+    }
+
     const raw = getNestedSchemaProperty(formData, `.${field}`);
     const numeric = Number(String(raw ?? '0').replace(',', '.'));
     return Number.isNaN(numeric) ? acc : acc + numeric;
@@ -497,10 +509,10 @@ export const sumFieldValues = (formData: RJSFFormData, fields: string[]) =>
 export const getSumMatchRules = (uiSchema: UiSchema): SumMatchRule[] =>
   Array.from(findFieldsWithOption(uiSchema, 'misc:sum-match')).map((path) => {
     const fieldUiSchema = path.split('.').reduce((acc: UiSchema | undefined, key) => acc?.[key], uiSchema);
-    const { compareTo = [], fields, message, successMessage } = fieldUiSchema?.['misc:sum-match'] ?? {};
+    const { compareTo = [], fields, message, successMessage, summaryMessage } = fieldUiSchema?.['misc:sum-match'] ?? {};
     const sourceFields = fieldUiSchema?.['ui:options']?.sourceFields as string[] | undefined;
 
-    return { compareTo, fields: fields ?? sourceFields ?? [path], message, path, successMessage };
+    return { compareTo, fields: fields ?? sourceFields ?? [path], message, path, successMessage, summaryMessage };
   });
 
 const hasValue = (formData: RJSFFormData, field: string) => {
@@ -545,7 +557,8 @@ const formatSum = (sum: number) => (Math.round(sum * 100) / 100).toString().repl
  * Validate a sum match rule and build its message.
  *
  * The mismatch message can interpolate {{left}} (sum of `fields`), {{right}}
- * (sum of `compareTo`) and {{difference}}.
+ * (sum of `compareTo`) and {{difference}}. So can the optional summary, the
+ * shorter variant shown in the error list at the top of the form.
  *
  * @param {object} formData - Form data
  * @param {object} rule - Sum match rule
@@ -571,8 +584,13 @@ export const getSumMatchState = (
   const [left, right] = mismatch.map(formatSum);
   const difference = formatSum(Math.abs(mismatch[0] - mismatch[1]));
   const key = rule.message ?? 'sum_match.mismatch';
+  const state: SumMatchState = { message: t(key, { difference, left, right }) ?? key, status: 'mismatch' };
 
-  return { message: t(key, { difference, left, right }) ?? key, status: 'mismatch' };
+  if (rule.summaryMessage) {
+    state.summary = t(rule.summaryMessage, { difference, left, right }) ?? rule.summaryMessage;
+  }
+
+  return state;
 };
 
 /**
@@ -657,6 +675,30 @@ export const focusError = (form: HTMLFormElement | null | undefined, error: RJSF
  */
 export const isDraft = () => drupalSettings.grants_react_form.use_draft;
 
+/**
+ * Sort select options alphabetically by label in the given language.
+ *
+ * Options whose value is in `last` are kept at the end, in that order.
+ *
+ * @param {array} options - Select options with value and label
+ * @param {string} language - Language code for collation, e.g. 'fi'
+ * @param {array} last - Option values to keep last
+ * @return {array} - Sorted copy of the options
+ */
+export const sortSelectOptions = <T extends { label: string; value: unknown }>(
+  options: T[],
+  language: string,
+  last: unknown[] = [],
+): T[] => {
+  const collator = new Intl.Collator(language, { sensitivity: 'base' });
+  const isLast = (option: T) => last.includes(option.value);
+
+  return [
+    ...options.filter((option) => !isLast(option)).sort((a, b) => collator.compare(a.label, b.label)),
+    ...last.flatMap((value) => options.filter((option) => option.value === value)),
+  ];
+};
+
 export const ALLOWED_HTML_TAGS = ['p', 'ul', 'ol', 'li', 'strong', 'a'];
 
 /**
@@ -672,7 +714,7 @@ export const getTooltip = (uiSchema: UiSchema | undefined) => {
 
   return (
     <Tooltip
-      className='hdbt-react-form__tooltip-container'
+      className='hdbt-form__tooltip-container'
       buttonLabel={uiSchema?.['ui:options']?.tooltipButtonLabel?.toString()}
       tooltipLabel={uiSchema?.['ui:options']?.tooltipLabel?.toString()}
     >

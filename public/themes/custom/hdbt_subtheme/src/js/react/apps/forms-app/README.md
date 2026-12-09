@@ -46,6 +46,29 @@ We have introduced some custom ways to configure the forms.
 * **computedSum** renders (or, with `ui:options.hidden`, just computes) a sum derived from other fields and writes it back into form data so it can drive conditional rendering. `ui:options`: `sourceFields` `string[]` (root-relative dot paths), `sourceShape` `'scalar' | 'subvention'`, `subventionType` `string` (with `sourceShape: 'subvention'`, sums only rows matching this subvention type code), `numericOutput` `boolean`, `hidden` `boolean`. Typically paired with `misc:exclude-from-submit`. Renders a read-only input by default, or the total as text with `misc:variant: summary` (see Variants). See `ComputedSum.tsx`.
 * **sumMatchStatus** shows the result of the `misc:sum-match` rule declared on the same field: a success or error notification inside a `role="status"` live region. The rule's errors are attached to this field, and it receives the focus when moving to the next step fails. Use `"type": "null"` in `schema.json` and `misc:exclude-from-submit`. See `SumMatchStatus.tsx`.
 
+### Multiselect
+
+A field where the user can pick several options renders as a HDS multiselect. Declare it as an array of unique enum values in `schema.json`, and give the option labels as translation keys in `ui:enumNames` in `uiSchema.json`. When the field is required, add `minItems: 1` too, so that an empty array doesn't pass validation.
+```
+// schema.json
+"sports": {
+  "type": "array",
+  "title": "activity.sports.title",
+  "uniqueItems": true,
+  "minItems": 1,
+  "items": {
+    "type": "string",
+    "enum": ["football", "swimming", "diving"]
+  }
+}
+
+// uiSchema.json
+"sports": {
+  "ui:enumNames": ["activity.sports.football", "activity.sports.swimming", "activity.sports.diving"]
+}
+```
+The form data is the array of selected enum values, e.g. `["football", "diving"]`. Map it to Avus2 with the `multiselect` mapping type, which sends each selected option as a separate `"Kyllä"` field among the custom questions. See `grants_application/documentation/Mapping.md`.
+
 ### UiSchema
 
 * **misc:file-type** `number` This is a value necessary for Avus2. It's passed during form submit and does nothing else. See `FileInput.tsx`.
@@ -57,6 +80,7 @@ We have introduced some custom ways to configure the forms.
   * `fields` `string[]` defaults to the field's computedSum `sourceFields`, or the field itself.
   * `message` `string` translation key for the error, defaults to `sum_match.mismatch`. `{{left}}` (sum of `fields`), `{{right}}` (sum of `compareTo`) and `{{difference}}` are interpolated.
   * `successMessage` `string` translation key for the success notification, defaults to `sum_match.match`.
+  * `summaryMessage` `string` translation key for the error in the error list at the top of the form, defaults to `message`. Use it for a shorter variant of the inline error. Interpolates the same values as `message`.
 
   The rule is validated when moving to the next step, and when focus leaves the fieldset around `fields` or `compareTo` while both have a value. Incomplete input isn't flagged while the user is typing. Skipped while every field involved is empty. Declare the rule on a `sumMatchStatus` field placed after the compared fieldsets, and show the totals with `computedSum` summaries; they're colored by the result. Individual inputs aren't marked invalid, as it's unknown which number is wrong. Example:
   ```
@@ -110,9 +134,12 @@ We've added some custom keys to ui:options.
 
 * **addText** `string` Renders a custom text for 'add more' button (used in array fields). See `Templates.tsx`.
 * **affirmativeExpands** `boolean` Prints an indication that affirmative answer opens another field. See `Templates.tsx`.
+* **checkboxLabel** `string` Translation key for a boolean checkbox's own label (e.g. `boolean.yes`). When set, the field title renders as a fieldset heading above the checkbox. See `Input.tsx`.
 * **hideNameFromPint** `boolean` Hides field name when viewing a preview or submitted form. See `Templates.tsx`.
 * **printableName** `string` Overrides the field name in preview or submitted form. See `Templates.tsx`.
 * **removeText** `string` Renders a custom text for 'remove item' button (used in array fields). See `Templates.tsx`.
+* **sortLast** `array` With `sortOptions`, option values kept at the end of the list in the given order, e.g. "Other". See `Input.tsx`.
+* **sortOptions** `boolean` Sorts a select field's options alphabetically by their translated label in the current language. See `Input.tsx`.
 
 ### Widgets
 

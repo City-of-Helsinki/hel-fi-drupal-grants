@@ -1,5 +1,5 @@
 profile_dialog:
-  version: 1.x
+  version: HELFI_DEPLOYMENT_IDENTIFIER
   js:
     js/profile_dialog.js: { }
   dependencies:

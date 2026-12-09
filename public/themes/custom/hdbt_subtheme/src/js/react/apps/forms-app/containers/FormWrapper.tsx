@@ -9,6 +9,7 @@ import { useTranslateData } from '../hooks/useTranslateData';
 import {
   avus2DataAtom,
   createFormDataAtom,
+  discardStaleSession,
   formDataAtomRef,
   getApplicationNumberAtom,
   getSubmitStatusAtom,
@@ -36,8 +37,7 @@ import { RJSFFormContainer } from './RJSFFormContainer';
  */
 function* getDanglingArrayPaths(element: any, prefix: string = ''): IterableIterator<string> {
   if (typeof element === 'object' && !Array.isArray(element) && element !== null) {
-    // Functional loops mess mess up generator function, so use for - of loop here.
-    // eslint-disable-next-line no-restricted-syntax
+    // Functional loops mess up generator function, so use for - of loop here.
     for (const [key, value] of Object.entries(element)) {
       yield* getDanglingArrayPaths(value, `${prefix}.${key}`);
     }
@@ -70,7 +70,6 @@ function* getAttachments(element: any): IterableIterator<ATVFile> {
     yield element;
   }
 
-  // eslint-disable-next-line no-restricted-syntax
   for (const [, value] of Object.entries(element)) {
     yield* getAttachments(value);
   }
@@ -178,6 +177,7 @@ export const FormWrapper = ({
   const setAvus2Data = useSetAtom(avus2DataAtom);
   const setIsSubmitting = useSetAtom(isBeingSubmittedAtom);
 
+  discardStaleSession(translatedData.applicationNumber, data?.last_changed);
   initializeForm(translatedData);
 
   const excludedFields = Array.from(findFieldsWithOption(translatedData.ui_schema, 'misc:exclude-from-submit'));
@@ -233,11 +233,7 @@ export const FormWrapper = ({
     window.location.href = redirect_url;
   };
 
-  const formDataAtom = createFormDataAtom(
-    translatedData.applicationNumber,
-    translatedData.formData,
-    data?.last_changed,
-  );
+  const formDataAtom = createFormDataAtom(translatedData.applicationNumber, translatedData.formData);
   store.set(formDataAtomRef, formDataAtom);
 
   if (translatedData.status !== SubmitStates.DRAFT) {

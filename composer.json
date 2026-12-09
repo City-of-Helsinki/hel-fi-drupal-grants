@@ -57,6 +57,7 @@
         "wikimedia/composer-merge-plugin": "^2.1"
     },
     "require-dev": {
+        "brianium/paratest": "^7.8",
         "dealerdirect/phpcodesniffer-composer-installer": "^0.7.0",
         "dg/bypass-finals": "^1.5",
         "donatj/mock-webserver": "^2.4",
@@ -110,7 +111,7 @@
                 "https://www.drupal.org/files/issues/2023-02-19/better-cache-headers-3130912-25.patch": "patches/3130912-25_cache_headers.patch"
             },
             "drupal/autologout": {
-                "Pseudonymize logging of user data.": "patches/autologout_2.0.0-gdpr-pseudonymize-logging.patch"
+                "Pseudonymize logging of user data.": "patches/autologout_2.0.5-gdpr-pseudonymize-logging.patch"
             },
             "drupal/crop": {
                 "Fix encoded paths for files": "patches/AU-2225-fix-encoded-paths.patch"

@@ -16,7 +16,8 @@ For a form, `executeFormFlow()` runs these steps in order:
 7. **Sent list** — confirm that the application appears in the sent list.
 8. **Sent values** — open the sent application and confirm that the stored values match.
 9. **Modify** — if the application reached the received state, edit a field and confirm that it persists.
-10. **Secondary roles** — for every other `applicant_types` value the form supports, confirm that the role can open and draft the form.
+10. **Copy** — copy the sent application, check that the copied draft shows the same values without the attachments section, and delete the copy. When `disable_copy` is set, confirm that the copy link is hidden instead.
+11. **Secondary roles** — for every other `applicant_types` value the form supports, confirm that the role can open and draft the form.
 
 The primary role is `REGISTERED_COMMUNITY` by default.
 
@@ -55,9 +56,9 @@ languages, and the "sent" application view.
 
 See [Running E2E tests](../../README.md#running-e2e-tests) for the setup and the `.env` file.
 
-* Run one form in Docker: `make test-pw-p PROJECT=forms-70-iakkaiden`.
+* Run one form in Docker: `make e2e forms-70-iakkaiden`.
 * Run one form locally: `npx playwright test --project forms-70-iakkaiden`.
-* Run all React forms: `make test-pw-p PROJECT=forms-react`.
+* Run all React forms: `make e2e` and choose `a`.
 * Add `--no-deps` to a local run to skip the profile tests when the profiles already exist.
 * `APP_DEBUG=TRUE` prints progress lines per language, step, and field.
 * The local reporter is `list`, so the running test and its timer are shown live.

@@ -12,6 +12,7 @@ import {
   getSumMismatch,
   hasSumMatchValuesOnBothSides,
   keyErrorsByStep,
+  sortSelectOptions,
   sumFieldValues,
 } from '../utils';
 
@@ -180,6 +181,13 @@ describe('sum match', () => {
     expect(sumFieldValues(formData, [])).toBe(0);
   });
 
+  test('sumFieldValues sums a field over array items', () => {
+    const rows = { step: { rows: [{ hours: '1,5' }, {}, { hours: 3, groups: [{ n: 1 }, { n: 2 }] }] } };
+    expect(sumFieldValues(rows, ['step.rows[].hours'])).toBe(4.5);
+    expect(sumFieldValues(rows, ['step.rows[].groups[].n'])).toBe(3);
+    expect(sumFieldValues(rows, ['step.missing[].hours'])).toBe(0);
+  });
+
   test('getSumMismatch passes when sums are equal', () => {
     expect(getSumMismatch(formData, rule)).toBeNull();
   });
@@ -259,9 +267,48 @@ describe('sum match state', () => {
     });
   });
 
+  test('getSumMatchState adds the interpolated summary on mismatch when configured', () => {
+    const data = { step: { ages: { minors: 300, adults: 60 }, genders: { women: 170, men: 180 } } };
+
+    expect(
+      getSumMatchState(data, { ...rule, message: 'custom.mismatch', summaryMessage: 'custom.summary' }, t),
+    ).toEqual({
+      message: 'custom.mismatch {"difference":"10","left":"350","right":"360"}',
+      status: 'mismatch',
+      summary: 'custom.summary {"difference":"10","left":"350","right":"360"}',
+    });
+  });
+
   test('findSumMatchRule finds the rule comparing any of the fields', () => {
     expect(findSumMatchRule([rule], ['step.ages.adults'])).toBe(rule);
     expect(findSumMatchRule([rule], ['step.genders.women', 'step.other'])).toBe(rule);
     expect(findSumMatchRule([rule], ['step.other'])).toBeUndefined();
+  });
+});
+
+describe('sortSelectOptions', () => {
+  const options = [
+    { label: 'Ädelsport', value: 'a' },
+    { label: 'Annan idrott', value: 'other' },
+    { label: 'Zumba', value: 'z' },
+    { label: 'Åkning', value: 'aa' },
+    { label: 'Bandy', value: 'b' },
+    { label: 'Annan kampsport', value: 'martial' },
+  ];
+
+  test('sorts by label in the given language and keeps the listed values last', () => {
+    expect(sortSelectOptions(options, 'sv', ['other', 'martial']).map((o) => o.value)).toEqual([
+      'b',
+      'z',
+      'aa',
+      'a',
+      'other',
+      'martial',
+    ]);
+  });
+
+  test('does not change the original array', () => {
+    sortSelectOptions(options, 'fi');
+    expect(options[0].value).toBe('a');
   });
 });

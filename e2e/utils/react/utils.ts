@@ -157,7 +157,7 @@ export function createTranslator(data: FormPreviewResponse, language: string = '
  */
 export async function waitForFormLoad(page: Page, attempts = 3) {
   await test.step('Wait for React form to load', async () => {
-    const form = page.locator('#grants-react-form .grants-form');
+    const form = page.locator('#grants-form .grants-form');
     for (let attempt = 1; attempt <= attempts; attempt++) {
       try {
         await form.waitFor({ state: 'visible', timeout: 15_000 });
@@ -406,6 +406,7 @@ export async function assertApplicationInList(
  *   The application number of the draft to remove.
  */
 export async function deleteDraft(page: Page, applicationNumber: string) {
+  logger(`Attempting to delete draft ${applicationNumber}...`);
   await page.goto('/fi/oma-asiointi');
   await page.waitForURL('**/oma-asiointi');
   await page.locator(`.application-delete-link-${applicationNumber}`).click();
@@ -415,6 +416,7 @@ export async function deleteDraft(page: Page, applicationNumber: string) {
     page.locator('.messages__container .hds-notification .hds-notification__body').filter({ hasText: 'Luonnos poistettu' })
   ).toBeVisible();
   await expect(page.locator(`.application-delete-link-${applicationNumber}`)).toHaveCount(0);
+  logger(`Draft ${applicationNumber} deleted.`);
 }
 
 /**
