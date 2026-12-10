@@ -628,7 +628,10 @@ class GrantsAttachments extends WebformCompositeBase {
       $formValue = $form_state->getValue($webformKey);
       // So we set the description here after cleaning.
       // Also check if this is multivalue form array or not.
-      $webformDataElement['description'] = Xss::filter($formValue['description'] ?? $formValue[$index]['description']);
+      $description = $multiValueField
+        ? (Helpers::getMultipleElementRows($formValue)[$index]['description'] ?? '')
+        : ($formValue['description'] ?? '');
+      $webformDataElement['description'] = Xss::filter((string) $description);
       // And set webform element back to form state.
       $form_state->setValue([...$valueParents], $webformDataElement);
     }
