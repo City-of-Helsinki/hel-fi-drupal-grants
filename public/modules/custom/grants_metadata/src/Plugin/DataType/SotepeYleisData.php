@@ -31,7 +31,7 @@ class SotepeYleisData extends Map {
     // If no parent is set, this is the root of the data tree. Thus the property
     // path equals the name of this data object.
     elseif (isset($this->name)) {
-      return $this->name;
+      return (string) $this->name;
     }
     return '';
   }

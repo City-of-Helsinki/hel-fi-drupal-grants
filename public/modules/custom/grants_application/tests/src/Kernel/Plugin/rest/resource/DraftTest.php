@@ -102,6 +102,7 @@ final class DraftTest extends KernelTestBase implements ServiceModifierInterface
     'system',
     'taxonomy',
     'text',
+    'text_with_summary',
     'user',
     'webform',
   ];

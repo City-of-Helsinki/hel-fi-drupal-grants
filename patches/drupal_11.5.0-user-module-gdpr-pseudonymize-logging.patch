@@ -1,0 +1,36 @@
+diff --git a/core/modules/user/src/LoginFinalizer.php b/core/modules/user/src/LoginFinalizer.php
+--- a/core/modules/user/src/LoginFinalizer.php
++++ b/core/modules/user/src/LoginFinalizer.php
+@@ -41,7 +41,9 @@
+    */
+   public function finalizeLogin(UserInterface $user): void {
+     $this->accountProxy->setAccount($user);
+-    $this->logger->info('Session opened for %name.', ['%name' => $user->getAccountName()]);
++    $this->logger->info('Session opened for UUID %drupal_uuid.', [
++      '%drupal_uuid' => $user->uuid(),
++    ]);
+     // Update the user table timestamp noting user has logged in.
+     // This is also used to invalidate one-time login links.
+     $user->setLastLoginTime($this->time->getRequestTime());
+diff --git a/core/modules/user/src/LogoutFinalizer.php b/core/modules/user/src/LogoutFinalizer.php
+--- a/core/modules/user/src/LogoutFinalizer.php
++++ b/core/modules/user/src/LogoutFinalizer.php
+@@ -8,6 +8,7 @@
+ use Drupal\Core\Session\AccountProxyInterface;
+ use Drupal\Core\Session\AnonymousUserSession;
+ use Drupal\Core\Session\SessionManagerInterface;
++use Drupal\user\Entity\User;
+ use Psr\Log\LoggerInterface;
+ use Symfony\Component\DependencyInjection\Attribute\Autowire;
+ 
+@@ -28,7 +29,9 @@
+    * Logs the current user out.
+    */
+   public function finalizeLogout(): void {
+-    $this->logger->info('Session closed for %name.', ['%name' => $this->accountProxy->getAccountName()]);
++    $this->logger->info('Session closed for UUID %drupal_uuid.', [
++      '%drupal_uuid' => User::load($this->accountProxy->id())?->uuid(),
++    ]);
+ 
+     $this->moduleHandler->invokeAll('user_logout', [$this->accountProxy]);
+ 
