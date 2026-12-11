@@ -11,7 +11,7 @@ dependencies:
     - field.field.tpr_service.tpr_service.field_upper_content
   module:
     - helfi_tpr
-    - text
+    - text_with_summary
 _core:
   default_config_hash: ncAMDhEHBVKQCLowX7wwdblevZvaLmeSMi9W0GXrm_w
 id: tpr_service.tpr_service.teaser_search_result
