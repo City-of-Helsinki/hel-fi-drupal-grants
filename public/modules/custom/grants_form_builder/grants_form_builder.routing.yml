@@ -1,0 +1,100 @@
+# The collection route is taken over by the form_specifications view.
+entity.form_specification.collection:
+  path: '/admin/tools/form-specifications'
+  defaults:
+    _entity_list: 'form_specification'
+    _title: 'Form specifications'
+  requirements:
+    _permission: 'use grants form builder'
+  options:
+    _admin_route: TRUE
+
+entity.form_specification.add_form:
+  path: '/admin/tools/form-specifications/add'
+  defaults:
+    _entity_form: 'form_specification.add'
+    _title: 'Add form specification'
+  requirements:
+    _entity_create_access: 'form_specification'
+  options:
+    _admin_route: TRUE
+
+# Preview of the saved form. Not under /admin, so it uses the front-end theme
+# and looks like the real application form.
+entity.form_specification.canonical:
+  path: '/form-specifications/{form_specification}'
+  defaults:
+    _controller: '\Drupal\grants_form_builder\Controller\FormBuilderController::view'
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::title'
+  requirements:
+    _entity_access: 'form_specification.view'
+    form_specification: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      form_specification:
+        type: 'entity:form_specification'
+
+entity.form_specification.edit_form:
+  path: '/admin/tools/form-specifications/{form_specification}/edit'
+  defaults:
+    _entity_form: 'form_specification.edit'
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::editTitle'
+  requirements:
+    _entity_access: 'form_specification.update'
+    form_specification: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      form_specification:
+        type: 'entity:form_specification'
+
+entity.form_specification.delete_form:
+  path: '/admin/tools/form-specifications/{form_specification}/delete'
+  defaults:
+    _entity_form: 'form_specification.delete'
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::deleteTitle'
+  requirements:
+    _entity_access: 'form_specification.delete'
+    form_specification: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      form_specification:
+        type: 'entity:form_specification'
+
+grants_form_builder.copy:
+  path: '/admin/tools/form-specifications/{form_specification}/copy'
+  defaults:
+    _controller: '\Drupal\grants_form_builder\Controller\FormBuilderController::copy'
+  requirements:
+    _entity_access: 'form_specification.view'
+    _entity_create_access: 'form_specification'
+    _csrf_token: 'TRUE'
+    form_specification: '\d+'
+  options:
+    parameters:
+      form_specification:
+        type: 'entity:form_specification'
+
+grants_form_builder.export:
+  path: '/admin/tools/form-specifications/{form_specification}/export'
+  defaults:
+    _controller: '\Drupal\grants_form_builder\Controller\FormBuilderController::export'
+  methods: [GET]
+  requirements:
+    _permission: 'export grants form specifications'
+    form_specification: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      form_specification:
+        type: 'entity:form_specification'
+
+grants_form_builder.reference:
+  path: '/admin/tools/form-specifications/api/reference'
+  defaults:
+    _controller: '\Drupal\grants_form_builder\Controller\FormBuilderController::reference'
+  methods: [GET]
+  requirements:
+    _permission: 'use grants form builder'

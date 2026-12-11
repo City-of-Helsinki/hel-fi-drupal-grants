@@ -1,0 +1,10 @@
+use grants form builder:
+  title: 'Use the form specification builder'
+  description: 'Create form specifications, and view and edit the drafts of your own industries.'
+edit any grants form specification:
+  title: 'Edit any form specification'
+  description: 'View, edit and delete all form specifications, also ones marked ready.'
+  restrict access: true
+export grants form specifications:
+  title: 'Export form specifications as JSON'
+  restrict access: true

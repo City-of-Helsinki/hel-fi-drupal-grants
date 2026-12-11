@@ -1,0 +1,6 @@
+grants_form_builder.collection:
+  title: 'Form specifications'
+  description: 'Build and manage form specifications'
+  route_name: entity.form_specification.collection
+  parent: hdbt_admin_tools.overview
+  weight: 30

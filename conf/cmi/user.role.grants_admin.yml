@@ -27,6 +27,7 @@ dependencies:
     - file
     - grants_admin_applications
     - grants_application
+    - grants_form_builder
     - helfi_api_base
     - helfi_tpr
     - locale
@@ -147,6 +148,7 @@ permissions:
   - 'delete terms in unit_type'
   - 'edit any announcement content'
   - 'edit any file media'
+  - 'edit any grants form specification'
   - 'edit any hel_map media'
   - 'edit any helfi_chart media'
   - 'edit any image media'
@@ -222,6 +224,7 @@ permissions:
   - 'update content translations'
   - 'update media'
   - 'update own application_metadata'
+  - 'use grants form builder'
   - 'view all media revisions'
   - 'view all revisions'
   - 'view announcement revisions'

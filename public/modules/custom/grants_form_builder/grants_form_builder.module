@@ -1,0 +1,58 @@
+<?php
+
+/**
+ * @file
+ * Allowed values callbacks for the form specification entity.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\Core\Field\FieldStorageDefinitionInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\grants_form_builder\Entity\FormSpecification;
+
+/**
+ * Allowed values callback for the industry field.
+ *
+ * @return array<string, string>
+ *   Industry code => name.
+ */
+function grants_form_builder_industry_allowed_values(
+  FieldStorageDefinitionInterface $definition,
+  ?FieldableEntityInterface $entity = NULL,
+): array {
+  $names = [
+    'KASKO' => new TranslatableMarkup('Education and Learning'),
+    'KYMP' => new TranslatableMarkup('Urban Environment'),
+    'KANSLIA' => new TranslatableMarkup('Central Administration'),
+    'KUVA' => new TranslatableMarkup('Culture and Leisure'),
+    'TYPA' => new TranslatableMarkup('Employment Services'),
+    'SOTE' => new TranslatableMarkup('Social Services and Health Care'),
+    'PEL' => new TranslatableMarkup('Rescue Services'),
+  ];
+
+  $path = \Drupal::service('extension.list.module')->getPath('grants_application') . '/form_configuration/form_configuration.json';
+  $config = json_decode((string) file_get_contents($path), TRUE);
+  $codes = array_keys($config['application_industries'] ?? $names);
+
+  $values = [];
+  foreach ($codes as $code) {
+    $code = (string) $code;
+    $values[$code] = isset($names[$code]) ? sprintf('%s (%s)', $names[$code], $code) : $code;
+  }
+  return $values;
+}
+
+/**
+ * Allowed values callback for the status field.
+ *
+ * @return array<string, \Drupal\Core\StringTranslation\TranslatableMarkup>
+ *   Status => label.
+ */
+function grants_form_builder_status_allowed_values(): array {
+  return [
+    FormSpecification::STATUS_DRAFT => new TranslatableMarkup('Draft'),
+    FormSpecification::STATUS_READY => new TranslatableMarkup('Ready'),
+  ];
+}

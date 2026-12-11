@@ -1,0 +1,12 @@
+uuid: 858e6174-25b8-4e6f-8495-9cdc005a296e
+langcode: en
+status: true
+dependencies:
+  module:
+    - grants_form_builder
+id: grants_form_builder
+label: Lomakemäärittelijä
+weight: 20
+is_admin: null
+permissions:
+  - 'use grants form builder'

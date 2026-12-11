@@ -1,0 +1,13 @@
+name: 'Grants form builder'
+type: module
+description: 'Form specification builder: orderers describe new application forms, super administrators export them as JSON.'
+package: 'helfi'
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - drupal:options
+  - drupal:taxonomy
+  - drupal:user
+  - drupal:views
+  - grants_application
+'interface translation project': grants_form_builder
+'interface translation server pattern': modules/custom/grants_form_builder/translations/%language.po

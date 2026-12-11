@@ -1,0 +1,5 @@
+grants_form_builder.add:
+  title: 'Add form specification'
+  route_name: entity.form_specification.add_form
+  appears_on:
+    - entity.form_specification.collection

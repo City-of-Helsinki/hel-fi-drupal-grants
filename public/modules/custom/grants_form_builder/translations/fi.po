@@ -1,0 +1,213 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Form specification"
+msgstr "Lomakemäärittely"
+
+msgid "Form specifications"
+msgstr "Lomakemäärittelyt"
+
+msgid "form specification"
+msgstr "lomakemäärittely"
+
+msgid "form specifications"
+msgstr "lomakemäärittelyt"
+
+msgid "Build and manage form specifications"
+msgstr "Rakenna ja hallinnoi lomakemäärittelyjä"
+
+msgid "Add form specification"
+msgstr "Lisää lomakemäärittely"
+
+msgid "No form specifications yet."
+msgstr "Lomakemäärittelyjä ei vielä ole."
+
+msgid "Created by"
+msgstr "Tekijä"
+
+msgid "Form name"
+msgstr "Lomakkeen nimi"
+
+msgid "Form name in Finnish"
+msgstr "Lomakkeen nimi suomeksi"
+
+msgid "Form name in Swedish"
+msgstr "Lomakkeen nimi ruotsiksi"
+
+msgid "Form name in English"
+msgstr "Lomakkeen nimi englanniksi"
+
+msgid "The name is shown at the top of the application."
+msgstr "Nimi näkyy hakemuksen yläosassa."
+
+msgid "Form ID"
+msgstr "Lomakkeen ID"
+
+msgid "For example 80 (ID80). Leave empty if the form does not have an ID yet."
+msgstr "Esimerkiksi 80 (ID80). Jätä tyhjäksi, jos lomakkeella ei vielä ole ID:tä."
+
+msgid "Industry"
+msgstr "Toimiala"
+
+msgid "Status"
+msgstr "Tila"
+
+msgid "Draft"
+msgstr "Luonnos"
+
+msgid "Ready"
+msgstr "Valmis"
+
+msgid "A specification marked ready can no longer be edited by the orderer."
+msgstr "Kun määrittely on merkitty valmiiksi, tilaaja ei voi enää muokata sitä."
+
+msgid "Orderer"
+msgstr "Tilaaja"
+
+msgid "Orderer name"
+msgstr "Tilaajan nimi"
+
+msgid "Orderer email"
+msgstr "Tilaajan sähköposti"
+
+msgid "Description"
+msgstr "Kuvaus"
+
+msgid "Deadline, processing time and other information about the form."
+msgstr "Määräaika, käsittelyaika ja muut tiedot lomakkeesta."
+
+msgid "Target group"
+msgstr "Kohderyhmä"
+
+msgid "Applicant types"
+msgstr "Hakijatyypit"
+
+msgid "Subvention types"
+msgstr "Avustuslajit"
+
+msgid "Notes on subvention types"
+msgstr "Lisätiedot avustuslajeista"
+
+msgid "For example whether several types can be applied for at the same time, limits for the amounts, or a type missing from the list in three languages."
+msgstr "Esimerkiksi voiko lajeja hakea yhtä aikaa, summien rajat tai listalta puuttuva laji kolmella kielellä."
+
+msgid "Acting years"
+msgstr "Toimintavuodet"
+
+msgid "For example \"Current and next year\". Leave empty if not needed."
+msgstr "Esimerkiksi \"Kuluva ja seuraava vuosi\". Jätä tyhjäksi, jos ei tarvita."
+
+msgid "Application period"
+msgstr "Hakuaika"
+
+msgid "Continuous application"
+msgstr "Jatkuva haku"
+
+msgid "Disable copying the application"
+msgstr "Estä hakemuksen kopiointi pohjaksi"
+
+msgid "Avustus2 base form"
+msgstr "Avustus2-pohjalomake"
+
+msgid "The existing form used as the base in Avustus2, for example ID70."
+msgstr "Olemassa oleva lomake, jota käytetään pohjana Avustus2:ssa, esimerkiksi ID70."
+
+msgid "TPR service channel"
+msgstr "TPR service channel"
+
+msgid "Errand service"
+msgstr "Errand service"
+
+msgid "Fields only in Avustus2"
+msgstr "Vain Avustus2:een tulevat kentät"
+
+msgid "Conditions"
+msgstr "Ehdot"
+
+msgid "Conditional elements by number, for example: 3.1.2 is shown when 3.1.1 = A."
+msgstr "Ehdolliset elementit numeroittain, esimerkiksi: 3.1.2 näytetään, kun 3.1.1 = A."
+
+msgid "Builder data"
+msgstr "Rakentajan tiedot"
+
+msgid "Basic information"
+msgstr "Perustiedot"
+
+msgid "Settings"
+msgstr "Asetukset"
+
+msgid "Additional information"
+msgstr "Lisätiedot"
+
+msgid "Form pages"
+msgstr "Lomakkeen sivut"
+
+msgid "Build the pages of the form. The preview shows the selected page as applicants will see it. Conditions are written in the Additional information section above."
+msgstr "Rakenna lomakkeen sivut. Esikatselu näyttää valitun sivun niin kuin hakija sen näkee. Ehdot kirjoitetaan yllä olevaan Lisätiedot-osioon."
+
+msgid "This specification has been marked ready and can no longer be edited. Contact the grants service administrators if it needs changes."
+msgstr "Määrittely on merkitty valmiiksi, eikä sitä voi enää muokata. Jos siihen tarvitaan muutoksia, ota yhteyttä avustusasioinnin ylläpitoon."
+
+msgid "You are viewing the specification."
+msgstr "Katselet määrittelyä."
+
+msgid "The form pages could not be saved. Reload the page and try again."
+msgstr "Lomakkeen sivuja ei voitu tallentaa. Lataa sivu uudelleen ja yritä uudestaan."
+
+msgid "Saved the form specification %label."
+msgstr "Lomakemäärittely %label tallennettiin."
+
+msgid "View"
+msgstr "Näytä"
+
+msgid "Copy as a template"
+msgstr "Kopioi pohjaksi"
+
+msgid "Export JSON"
+msgstr "Vie JSON"
+
+msgid "Copy of @label"
+msgstr "Kopio: @label"
+
+msgid "Created a copy of %label. The copy does not have a form ID."
+msgstr "Määrittelystä %label tehtiin kopio. Kopiolla ei ole lomakkeen ID:tä."
+
+msgid "Preview"
+msgstr "Esikatselu"
+
+msgid "Education and Learning"
+msgstr "Kasvatus ja koulutus"
+
+msgid "Urban Environment"
+msgstr "Kaupunkiympäristö"
+
+msgid "Central Administration"
+msgstr "Keskushallinto"
+
+msgid "Culture and Leisure"
+msgstr "Kulttuuri ja vapaa-aika"
+
+msgid "Employment Services"
+msgstr "Työllisyyspalvelut"
+
+msgid "Social Services and Health Care"
+msgstr "Sosiaali- ja terveyspalvelut"
+
+msgid "Rescue Services"
+msgstr "Pelastuslaitos"
+
+msgid "Use the form specification builder"
+msgstr "Käytä lomakemäärittelyn rakentajaa"
+
+msgid "Create form specifications, and view and edit the drafts of your own industries."
+msgstr "Luo lomakemäärittelyjä sekä katsele ja muokkaa oman toimialan luonnoksia."
+
+msgid "Edit any form specification"
+msgstr "Muokkaa kaikkia lomakemäärittelyjä"
+
+msgid "View, edit and delete all form specifications, also ones marked ready."
+msgstr "Katsele, muokkaa ja poista kaikkia lomakemäärittelyjä, myös valmiiksi merkittyjä."
+
+msgid "Export form specifications as JSON"
+msgstr "Vie lomakemäärittelyt JSONina"

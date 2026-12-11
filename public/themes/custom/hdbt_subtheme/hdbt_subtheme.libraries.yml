@@ -47,6 +47,14 @@ own-applications:
     - core/drupal
     - core/drupalSettings
 
+form-builder:
+  version: HELFI_DEPLOYMENT_IDENTIFIER
+  js:
+    dist/js/form-builder.min.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+
 print-atv-document:
   version: HELFI_DEPLOYMENT_IDENTIFIER
   js:

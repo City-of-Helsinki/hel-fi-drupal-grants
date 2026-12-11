@@ -1,0 +1,7 @@
+builder:
+  css:
+    theme:
+      css/form-builder.css: {}
+  dependencies:
+    - core/drupalSettings
+    - hdbt_subtheme/form-builder

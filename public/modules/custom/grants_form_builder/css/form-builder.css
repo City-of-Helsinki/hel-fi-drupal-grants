@@ -1,0 +1,298 @@
+/**
+ * Form builder in the admin theme (Gin).
+ */
+.form-builder {
+  --fb-border: var(--gin-border-color, #d4d4d8);
+  --fb-muted: var(--gin-color-text-light, #5f6368);
+  --fb-layer: var(--gin-bg-layer2, #f6f6f8);
+  --fb-primary: var(--gin-color-primary, #0000bf);
+}
+
+.form-builder__layout {
+  align-items: start;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.form-builder__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: sticky;
+  top: 80px;
+}
+
+.form-builder__nav-item {
+  display: flex;
+}
+
+.form-builder__nav-item > button {
+  background: none;
+  border: 0;
+  border-left: 4px solid transparent;
+  color: inherit;
+  cursor: pointer;
+  flex: 1;
+  font: inherit;
+  padding: 8px;
+  text-align: left;
+}
+
+.form-builder__nav-item > button.is-active {
+  background: var(--fb-layer);
+  border-left-color: var(--fb-primary);
+  font-weight: 600;
+}
+
+.form-builder__nav-actions {
+  display: flex;
+}
+
+.form-builder__nav-actions button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.form-builder__nav-fixed {
+  color: var(--fb-muted);
+  padding: 8px 12px;
+}
+
+.form-builder__main {
+  min-width: 0;
+}
+
+.form-builder__main h2,
+.form-builder__main h3,
+.form-builder__main h4 {
+  margin: 16px 0 8px;
+}
+
+.form-builder__field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0;
+}
+
+.form-builder__field label,
+.form-builder__langs legend,
+.form-builder__checklist legend,
+.form-builder__yesno legend {
+  font-weight: 600;
+}
+
+.form-builder__field input,
+.form-builder__field textarea,
+.form-builder__field select,
+.form-builder__lang input,
+.form-builder__lang textarea,
+.form-builder__add-standard select {
+  border: 1px solid var(--gin-border-color-form-element, #8e929c);
+  border-radius: var(--gin-border-m, 6px);
+  font: inherit;
+  max-width: 100%;
+  padding: 8px;
+}
+
+.form-builder__field--small {
+  flex: 0 1 160px;
+}
+
+.form-builder__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.form-builder__help {
+  color: var(--fb-muted);
+  font-size: 0.875em;
+  margin: 0;
+}
+
+.form-builder__langs,
+.form-builder__checklist,
+.form-builder__yesno {
+  border: 0;
+  margin: 12px 0;
+  padding: 0;
+}
+
+.form-builder__lang {
+  align-items: start;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.form-builder__lang label {
+  color: var(--fb-muted);
+  font-size: 0.875em;
+  padding-top: 10px;
+  text-transform: uppercase;
+  width: 24px;
+}
+
+.form-builder__lang input,
+.form-builder__lang textarea {
+  flex: 1;
+}
+
+.form-builder__yesno span {
+  margin-right: 16px;
+}
+
+.form-builder__check {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.form-builder__check .form-builder__help {
+  flex-basis: 100%;
+  padding-left: 24px;
+}
+
+.form-builder__checklist--columns > div {
+  columns: 2;
+}
+
+.form-builder__tag {
+  color: var(--fb-muted);
+  font-size: 0.875em;
+}
+
+.form-builder__card {
+  background: var(--gin-bg-layer, #fff);
+  border: 1px solid var(--fb-border);
+  border-left: 4px solid var(--fb-border);
+  border-radius: 4px;
+  margin: 8px 0;
+}
+
+.form-builder__card--section {
+  border-left-color: var(--fb-primary);
+}
+
+.form-builder__card--standard {
+  border-left-color: var(--fb-muted);
+}
+
+.form-builder__card--group {
+  border-left-color: #bd2719;
+}
+
+.form-builder__card--info {
+  border-left-color: #ffc61e;
+}
+
+.form-builder__card-header {
+  align-items: center;
+  background: var(--fb-layer);
+  display: flex;
+}
+
+.form-builder__card-toggle {
+  align-items: baseline;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  font: inherit;
+  gap: 12px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.form-builder__number {
+  font-weight: 600;
+  min-width: 48px;
+}
+
+.form-builder__kind {
+  color: var(--fb-muted);
+  font-size: 0.875em;
+  min-width: 110px;
+}
+
+.form-builder__card-actions {
+  display: flex;
+  gap: 2px;
+  padding-right: 8px;
+}
+
+.form-builder__card-actions button {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: inherit;
+  cursor: pointer;
+  min-height: 32px;
+  min-width: 32px;
+}
+
+.form-builder__card-actions button:hover,
+.form-builder__card-actions button:focus-visible {
+  border-color: var(--fb-border);
+}
+
+.form-builder__card-body {
+  padding: 4px 16px 16px;
+}
+
+.form-builder__add-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.form-builder__add-row .button,
+.form-builder__nav .button {
+  margin: 0;
+}
+
+.form-builder__add-standard {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.form-builder__option {
+  align-items: start;
+  border-bottom: 1px dashed var(--fb-border);
+  display: flex;
+  gap: 8px;
+}
+
+.form-builder__option .form-builder__langs {
+  flex: 1;
+}
+
+/* Read-only: hide the editing controls. */
+.form-builder--readonly .form-builder__add,
+.form-builder--readonly .form-builder__add-row,
+.form-builder--readonly .form-builder__card-actions,
+.form-builder--readonly .form-builder__nav-actions {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .form-builder__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .form-builder__nav {
+    position: static;
+  }
+}

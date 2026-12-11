@@ -12,6 +12,7 @@ const outDir = path.resolve(__dirname, 'dist');
 const reactApps = {
   'forms-app': './src/js/react/apps/forms-app/index.tsx',
   'own-applications': './src/js/react/apps/own-applications/index.tsx',
+  'form-builder': './src/js/react/apps/form-builder/index.tsx',
 };
 
 // Vanilla JS files.

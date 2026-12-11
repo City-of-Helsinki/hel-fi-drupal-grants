@@ -1,0 +1,50 @@
+// Preview page of a saved form specification (/form-specifications/{id}).
+// Only the main content of the page is rendered.
+.form-builder-preview-page {
+  padding: 0 16px 64px;
+}
+
+.form-builder-preview {
+  margin: 0 auto;
+  max-width: 960px;
+
+  h1 {
+    margin-top: 24px;
+  }
+
+  .form-builder__preview-error {
+    background: var(--color-black-5);
+    color: var(--color-error);
+    padding: 16px;
+  }
+}
+
+.form-builder-preview__toolbar {
+  align-items: center;
+  border-bottom: 1px solid var(--color-black-20);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: flex-end;
+  padding: 16px 0;
+}
+
+.form-builder-preview__langs {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+
+  button {
+    background: none;
+    border: 2px solid var(--color-black-20);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px 12px;
+
+    &.is-active {
+      background: var(--color-bus);
+      border-color: var(--color-bus);
+      color: var(--color-white);
+    }
+  }
+}
