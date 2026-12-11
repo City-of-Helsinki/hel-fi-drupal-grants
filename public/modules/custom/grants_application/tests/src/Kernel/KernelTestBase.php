@@ -45,6 +45,7 @@ class KernelTestBase extends CoreKernelTestBase {
     'system',
     'taxonomy',
     'text',
+    'text_with_summary',
     'user',
     'webform',
     'views',
