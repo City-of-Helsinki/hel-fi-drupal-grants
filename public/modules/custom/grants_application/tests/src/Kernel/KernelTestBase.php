@@ -22,6 +22,7 @@ class KernelTestBase extends CoreKernelTestBase {
     'externalauth',
     'field',
     'file',
+    'filter',
     'grants_application',
     'grants_attachments',
     'grants_handler',
