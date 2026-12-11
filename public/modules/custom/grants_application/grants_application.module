@@ -56,6 +56,9 @@ function grants_application_theme(): array {
         'statusLocalized' => NULL,
         'submissionObject' => NULL,
         'last_handler' => NULL,
+        'hideMessageText' => NULL,
+        'isDraft' => NULL,
+        'isResolved' => NULL,
       ],
     ],
     'grants_application_print' => [

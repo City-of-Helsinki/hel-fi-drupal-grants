@@ -346,7 +346,7 @@ final class ApplicationController extends ControllerBase {
     });
 
     $messageForm = NULL;
-    if ($this->isApplicationMessageable($documentStatus)) {
+    if ($isMessageable = $this->isApplicationMessageable($documentStatus)) {
       $messageForm = $this->formBuilder()->getForm('Drupal\grants_handler\Form\MessageForm');
     }
 
@@ -379,6 +379,9 @@ final class ApplicationController extends ControllerBase {
       '#submissionObject' => $document,
       '#messages' => $messages,
       '#message_form' => $messageForm,
+      '#hideMessageText' => !$isMessageable,
+      '#isDraft' => $documentStatus === 'DRAFT',
+      '#isResolved' => !$isMessageable && $documentStatus !== 'DRAFT',
       '#attached' => [
         'drupalSettings' => [
           'grants_react_form' => [
