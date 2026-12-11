@@ -7,6 +7,7 @@ namespace Drupal\Tests\grants_application\Kernel\Controller;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\DependencyInjection\ServiceModifierInterface;
+use Drupal\Core\Form\FormBuilderInterface;
 use Drupal\grants_application\ApplicationService;
 use Drupal\grants_application\Atv\HelfiAtvService;
 use Drupal\grants_application\Controller\ApplicationController;
@@ -25,16 +26,22 @@ use Drupal\helfi_atv\AtvService;
 use Drupal\helfi_av\AntivirusService;
 use Drupal\Tests\grants_application\Kernel\KernelTestBase;
 use Drupal\Tests\grants_application\Trait\AtvDocumentTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * @coversDefaultClass \Drupal\grants_application\Controller\ApplicationController
- *
- * @group grants_application
+ * Test the application controller.
  */
+#[Group('grants_application')]
+#[CoversClass(ApplicationController::class)]
+#[RunTestsInSeparateProcesses]
 final class ApplicationControllerTest extends KernelTestBase implements ServiceModifierInterface {
 
   use AtvDocumentTrait;
@@ -75,7 +82,7 @@ final class ApplicationControllerTest extends KernelTestBase implements ServiceM
   /**
    * {@inheritDoc}
    */
-  public function alter(ContainerBuilder $container) {
+  public function alter(ContainerBuilder $container): void {
     $grantsProfile = new GrantsProfile(['businessId' => 'qwertyui-1234-1234-1234-qweasdzxcrty']);
 
     $userInformationService = $this->createMock(UserInformationService::class);
@@ -178,7 +185,7 @@ final class ApplicationControllerTest extends KernelTestBase implements ServiceM
     $request = $this->container->get('request_stack')->getCurrentRequest();
 
     $response = $controller->uploadFile($this->applicationNumber, $request);
-    $responseData = json_decode($response->getContent(), TRUE);
+    $responseData = json_decode($response->getContent() ?: '{}', TRUE);
     $this->assertArrayNotHasKey('error', $responseData);
     $this->assertArrayHasKey('href', $responseData);
     $this->assertEquals('testhref.example.com/file/9595', $responseData['href']);
@@ -392,7 +399,7 @@ final class ApplicationControllerTest extends KernelTestBase implements ServiceM
     $controller = ApplicationController::create($this->container);
     $response = $controller->formPreview($this->applicationNumber);
     $this->assertEquals(404, $response->getStatusCode());
-    $this->assertEquals([], json_decode($response->getContent(), TRUE));
+    $this->assertEquals([], json_decode($response->getContent() ?: '{}', TRUE));
   }
 
   /**
@@ -421,6 +428,178 @@ final class ApplicationControllerTest extends KernelTestBase implements ServiceM
     $response = $controller->markMessageRead($this->applicationNumber, $this->messageId);
     $this->assertInstanceOf(AjaxResponse::class, $response);
     $this->assertEquals(200, $response->getStatusCode());
+  }
+
+  /**
+   * Test that a missing application number gives not found.
+   */
+  public function testViewApplicationEmptyApplicationNumberThrowsNotFound(): void {
+    $this->expectException(NotFoundHttpException::class);
+    $this->getViewController()->viewApplication('');
+  }
+
+  /**
+   * Test editability and the message form for each status.
+   */
+  #[DataProvider('viewApplicationStatusProvider')]
+  public function testViewApplicationStatus(string $status, bool $isEditable, bool $isMessageable): void {
+    $this->atvDocument->setStatus($status);
+    $build = $this->getViewController($isMessageable)->viewApplication($this->applicationNumber);
+
+    assert(is_array($build));
+    $this->assertSame($isEditable, $build['#is_editable']);
+    if ($isMessageable) {
+      $this->assertNotNull($build['#message_form']);
+    }
+    else {
+      $this->assertNull($build['#message_form']);
+    }
+  }
+
+  /**
+   * Test the render array of the view page.
+   */
+  public function testViewApplicationReturnsRenderArray(): void {
+    $this->atvDocument->setStatus('RECEIVED');
+    $build = $this->getViewController(TRUE)->viewApplication($this->applicationNumber);
+
+    $this->assertIsArray($build);
+    $this->assertSame('grants_application_view', $build['#theme']);
+    $this->assertSame($this->applicationNumber, $build['#submission_id']);
+    $this->assertSame($this->applicationNumber, $build['#applicationNumber']);
+    $this->assertSame('Test Grant', $build['#application_name']);
+    $this->assertSame('liikunta_suunnistuskartta_avustu', $build['#form_identifier']);
+    $this->assertSame('RECEIVED', $build['#status']);
+    $this->assertSame($this->atvDocument, $build['#submissionObject']);
+    $this->assertTrue($build['#is_copyable']);
+    $this->assertCount(2, $build['#messages']);
+    $this->assertSame(['#markup' => 'message-form'], $build['#message_form']);
+    $this->assertStringEndsWith('/application/' . $this->applicationNumber . '/print', $build['#print_application_link']->toString());
+
+    $settings = $build['#attached']['drupalSettings']['grants_react_form'];
+    $this->assertSame(58, $settings['application_number']);
+    $this->assertSame($this->applicationNumber, $settings['real_application_number']);
+    $this->assertSame('liikunta_suunnistuskartta_avustu', $settings['form_identifier']);
+    $this->assertNotEmpty($settings['token']);
+    $this->assertTrue($settings['use_draft']);
+    $this->assertTrue($settings['use_preview']);
+  }
+
+  /**
+   * Test that a closed form cannot be copied from the view page.
+   */
+  public function testViewApplicationNotCopyable(): void {
+    $build = $this->getViewController(NULL, ['disable_copy' => TRUE])
+      ->viewApplication($this->applicationNumber);
+    assert(is_array($build));
+    $this->assertFalse($build['#is_copyable']);
+  }
+
+  /**
+   * Test copying an application.
+   */
+  public function testCopyApplicationRedirectsToNewDraft(): void {
+    $applicationService = $this->createMock(ApplicationService::class);
+    $applicationService->expects($this->once())
+      ->method('createCopy')
+      ->with('liikunta_suunnistuskartta_avustu', $this->applicationNumber)
+      ->willReturn(['application_number' => 'KERNELTEST-058-0000002']);
+    $this->container->set(ApplicationService::class, $applicationService);
+
+    $response = ApplicationController::create($this->container)
+      ->copyApplication('liikunta_suunnistuskartta_avustu', $this->applicationNumber);
+
+    $this->assertInstanceOf(RedirectResponse::class, $response);
+    $this->assertStringEndsWith(
+      '/application/new/liikunta_suunnistuskartta_avustu/KERNELTEST-058-0000002',
+      $response->getTargetUrl(),
+    );
+    $this->assertCount(0, $this->container->get('messenger')->messagesByType('error'));
+  }
+
+  /**
+   * Create the controller.
+   *
+   * @param bool|null $expectMessageForm
+   *   Message form should be rendered.
+   * @param array<mixed> $formSettingsOverrides
+   *   Form settings to override.
+   *
+   * @return \Drupal\grants_application\Controller\ApplicationController
+   *   The controller.
+   */
+  private function getViewController(?bool $expectMessageForm = NULL, array $formSettingsOverrides = []): ApplicationController {
+    $applicationService = $this->createMock(ApplicationService::class);
+    $applicationService->method('getSubmissionEntity')->willReturn($this->applicationSubmission);
+    $this->container->set(ApplicationService::class, $applicationService);
+
+    $helfiAtvService = $this->createMock(HelfiAtvService::class);
+    $helfiAtvService->method('getDocument')->willReturn($this->atvDocument);
+    $this->container->set(HelfiAtvService::class, $helfiAtvService);
+
+    $formSettingsService = $this->createMock(FormSettingsServiceInterface::class);
+    $formSettingsService->method('getFormSettingsByFormIdentifier')
+      ->willReturn($this->getTestFormSettings($formSettingsOverrides));
+    $this->container->set(FormSettingsServiceInterface::class, $formSettingsService);
+
+    if ($expectMessageForm !== NULL) {
+      $formBuilder = $this->createMock(FormBuilderInterface::class);
+      $formBuilder->expects($expectMessageForm ? $this->once() : $this->never())
+        ->method('getForm')
+        ->with('Drupal\grants_handler\Form\MessageForm')
+        ->willReturn(['#markup' => 'message-form']);
+      $this->container->set('form_builder', $formBuilder);
+    }
+
+    return ApplicationController::create($this->container);
+  }
+
+  /**
+   * Data provider for the status tests.
+   *
+   * @return array<mixed>
+   *   Status, is the application editable, is it messageable.
+   */
+  public static function viewApplicationStatusProvider(): array {
+    return [
+      'draft' => ['DRAFT', TRUE, FALSE],
+      'submitted' => ['SUBMITTED', FALSE, TRUE],
+      'received' => ['RECEIVED', TRUE, TRUE],
+      'preparing' => ['PREPARING', TRUE, TRUE],
+      'pending' => ['PENDING', FALSE, TRUE],
+      'processing' => ['PROCESSING', FALSE, TRUE],
+      'resolved' => ['RESOLVED', FALSE, FALSE],
+      'ready' => ['READY', FALSE, FALSE],
+      'done' => ['DONE', FALSE, FALSE],
+      'closed' => ['CLOSED', FALSE, FALSE],
+      'cancelled' => ['CANCELLED', FALSE, FALSE],
+      'canceled' => ['CANCELED', FALSE, FALSE],
+      'deleted' => ['DELETED', FALSE, FALSE],
+    ];
+  }
+
+  /**
+   * Form settings for the application.
+   *
+   * @param array<mixed> $overrides
+   *   Settings to override.
+   *
+   * @return \Drupal\grants_application\Form\FormSettings
+   *   The form settings.
+   */
+  private function getTestFormSettings(array $overrides = []): FormSettings {
+    return new FormSettings(
+      $overrides + [
+        'title' => 'Test Grant',
+        'application_type_id' => 58,
+        'form_identifier' => 'liikunta_suunnistuskartta_avustu',
+        'disable_copy' => FALSE,
+        'continuous' => TRUE,
+      ],
+      [],
+      [],
+      [],
+    );
   }
 
 }

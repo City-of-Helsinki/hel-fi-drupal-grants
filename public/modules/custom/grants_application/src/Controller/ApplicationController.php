@@ -345,6 +345,11 @@ final class ApplicationController extends ControllerBase {
       return !empty($handler);
     });
 
+    $messageForm = NULL;
+    if ($isMessageable = $this->isApplicationMessageable($documentStatus)) {
+      $messageForm = $this->formBuilder()->getForm('Drupal\grants_handler\Form\MessageForm');
+    }
+
     // @todo Replace the grants handler message form with a better one.
     $build = [
       '#theme' => 'grants_application_view',
@@ -373,7 +378,10 @@ final class ApplicationController extends ControllerBase {
       '#editApplicationLink' => $submission->getEditApplicationLink($application_name)->getUrl(),
       '#submissionObject' => $document,
       '#messages' => $messages,
-      '#message_form' => $this->formBuilder()->getForm('Drupal\grants_handler\Form\MessageForm'),
+      '#message_form' => $messageForm,
+      '#hideMessageText' => !$isMessageable,
+      '#isDraft' => $documentStatus === 'DRAFT',
+      '#isResolved' => !$isMessageable && $documentStatus !== 'DRAFT',
       '#attached' => [
         'drupalSettings' => [
           'grants_react_form' => [
@@ -929,6 +937,19 @@ final class ApplicationController extends ControllerBase {
       ->loadByProperties(['application_number' => $application_number]);
 
     return $submissions ? reset($submissions) : NULL;
+  }
+
+  /**
+   * User may send messages for this application.
+   *
+   * @param string $status
+   *   The status.
+   *
+   * @return bool
+   *   User may send messages.
+   */
+  private function isApplicationMessageable(string $status): bool {
+    return in_array($status, ApplicationSubmission::MESSAGEABLE_STATUSES);
   }
 
 }
