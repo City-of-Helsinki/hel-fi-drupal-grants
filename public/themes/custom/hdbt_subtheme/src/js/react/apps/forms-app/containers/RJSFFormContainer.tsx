@@ -22,6 +22,7 @@ import { SubventionTable } from '../components/Fields/SubventionTable';
 import { SumMatchStatus } from '../components/Fields/SumMatchStatus';
 import { TextParagraph } from '../components/Fields/TextParagraph';
 import { FileInput } from '../components/FileInput';
+import { FileRepeater } from '../components/FileRepeater';
 import { FormActions } from '../components/FormActions/FormActions';
 import { FormSummary } from '../components/FormSummary';
 import {
@@ -285,7 +286,11 @@ export const RJSFFormContainer = ({
 
     requiredFileFields.forEach((field) => {
       const fileData = field.split('.').reduce((acc: RJSFFormData, curr) => acc?.[curr], formData);
-      const isFulfilled = fileData?.fileName || fileData?.isDeliveredLater || fileData?.isIncludedInOtherFile;
+      const isFulfilled =
+        fileData?.fileName ||
+        fileData?.isDeliveredLater ||
+        fileData?.isIncludedInOtherFile ||
+        (Array.isArray(fileData?.files) && fileData.files.some((file: RJSFFormData) => file?.fileName));
 
       if (!isFulfilled) {
         newErrors.push({
@@ -437,6 +442,7 @@ export const RJSFFormContainer = ({
             ...getDefaultRegistry().fields,
             actingYear: ActingYear,
             atvFile: FileInput,
+            atvFileRepeater: FileRepeater,
             grantDuration: GrantDurationRadio,
             subventionTable: SubventionTable,
             computedSum: ComputedSum,

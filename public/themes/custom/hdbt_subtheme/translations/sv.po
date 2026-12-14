@@ -733,3 +733,15 @@ msgstr "Formuläret hittades inte."
 
 msgid "The application ran into an unrecoverable error. Please refresh the page to continue."
 msgstr "Ett oväntat fel uppstod i formuläret. Uppdatera sidan för att fortsätta."
+
+msgctxt "Grants application"
+msgid "Add new attachment"
+msgstr "Lägg till ny bilaga"
+
+msgctxt "Grants application"
+msgid "Remove attachment"
+msgstr "Ta bort bilaga"
+
+msgctxt "Grants application"
+msgid "You can add up to @count attachments."
+msgstr "Du kan lägga till högst @count bilagor."
