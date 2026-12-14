@@ -164,7 +164,7 @@ class GrantsMandateService {
    * @param string $callbackUri
    *   Url for callback.
    *
-   * @throws GrantsMandateException
+   * @throws \Drupal\grants_mandate\GrantsMandateException
    * @throws \GuzzleHttp\Exception\GuzzleException
    */
   public function changeCodeToToken(string $code, string $callbackUri): void {
@@ -209,7 +209,7 @@ class GrantsMandateService {
    * @return mixed|void
    *   User roles if there was some.
    *
-   * @throws GrantsMandateException
+   * @throws \Drupal\grants_mandate\GrantsMandateException
    * @throws \GuzzleHttp\Exception\GuzzleException
    */
   public function getRoles() {
@@ -266,7 +266,7 @@ class GrantsMandateService {
    * @param string $requestId
    *   Id.
    *
-   * @throws GrantsMandateException
+   * @throws \Drupal\grants_mandate\GrantsMandateException
    */
   protected function register(string $mode, string $personId, string $requestId): mixed {
 

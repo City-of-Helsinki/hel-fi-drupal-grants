@@ -172,7 +172,7 @@ class AtvService implements AtvServiceInterface {
    * @param string|null $token
    *   Use this token for auth. Leave null for user token.
    *
-   * @throws AtvAuthFailedException
+   * @throws \Drupal\helfi_atv\AtvAuthFailedException
    * @throws \Drupal\helfi_helsinki_profiili\TokenExpiredException
    */
   private function setAuthHeaders(bool $useApiKey = FALSE, ?string $token = NULL): void {
@@ -843,7 +843,7 @@ class AtvService implements AtvServiceInterface {
    * @param bool $apiKeyAuth
    *   Use apikey.
    *
-   * @return array|bool|FileInterface|AtvDocument
+   * @return array|bool|\Drupal\file\FileInterface|\Drupal\helfi_atv\AtvDocument
    *   Content or boolean if void.
    *
    * @throws \Drupal\helfi_atv\AtvDocumentNotFoundException
@@ -1070,12 +1070,12 @@ class AtvService implements AtvServiceInterface {
    * @param string|null $token
    *   Use token from request.
    *
-   * @return array|bool|FileInterface|AtvDocument
+   * @return array|bool|\Drupal\file\FileInterface|\Drupal\helfi_atv\AtvDocument
    *   User's data or empty values.
    *
-   * @throws AtvAuthFailedException
-   * @throws AtvDocumentNotFoundException
-   * @throws AtvFailedToConnectException
+   * @throws \Drupal\helfi_atv\AtvAuthFailedException
+   * @throws \Drupal\helfi_atv\AtvDocumentNotFoundException
+   * @throws \Drupal\helfi_atv\AtvFailedToConnectException
    * @throws \GuzzleHttp\Exception\GuzzleException
    * @throws \Drupal\helfi_helsinki_profiili\TokenExpiredException
    */
@@ -1099,12 +1099,12 @@ class AtvService implements AtvServiceInterface {
    * @param string|null $token
    *   Use token from request.
    *
-   * @return array|bool|FileInterface|AtvDocument
+   * @return array|bool|\Drupal\file\FileInterface|\Drupal\helfi_atv\AtvDocument
    *   User's data or empty values.
    *
-   * @throws AtvAuthFailedException
-   * @throws AtvDocumentNotFoundException
-   * @throws AtvFailedToConnectException
+   * @throws \Drupal\helfi_atv\AtvAuthFailedException
+   * @throws \Drupal\helfi_atv\AtvDocumentNotFoundException
+   * @throws \Drupal\helfi_atv\AtvFailedToConnectException
    * @throws \GuzzleHttp\Exception\GuzzleException
    * @throws \Drupal\helfi_helsinki_profiili\TokenExpiredException
    */

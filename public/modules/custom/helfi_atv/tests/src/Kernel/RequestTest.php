@@ -31,7 +31,7 @@ class RequestTest extends AtvKernelTestBase {
     parent::setUp();
 
     $yamlFile = __DIR__ . '/Asiointitietovaranto.yaml';
-    $this->validator = (new ValidatorBuilder)->fromYamlFile($yamlFile)->getRequestValidator();
+    $this->validator = (new ValidatorBuilder())->fromYamlFile($yamlFile)->getRequestValidator();
 
     putenv('ATV_VERSION=v1');
   }

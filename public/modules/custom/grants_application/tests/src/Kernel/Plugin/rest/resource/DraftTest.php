@@ -63,9 +63,8 @@ final class DraftTest extends KernelTestBase implements ServiceModifierInterface
   /**
    * {@inheritdoc}
    */
-  // @codingStandardsIgnoreStart
+  // phpcs:ignore DrupalPractice.Objects.StrictSchemaDisabled.StrictConfigSchema
   protected $strictConfigSchema = FALSE;
-  // @codingStandardsIgnoreEnd
 
   /**
    * {@inheritdoc}

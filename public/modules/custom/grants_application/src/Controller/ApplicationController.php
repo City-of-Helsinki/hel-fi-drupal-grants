@@ -129,7 +129,7 @@ final class ApplicationController extends ControllerBase {
    * @param bool $use_empty_preview
    *   Whether to use the empty preview version of the form.
    *
-   * @return array|RedirectResponse
+   * @return array|\Symfony\Component\HttpFoundation\RedirectResponse
    *   The resulting array
    */
   public function formsApp(
@@ -287,7 +287,7 @@ final class ApplicationController extends ControllerBase {
    * @param string $application_number
    *   The application number.
    *
-   * @return array|RedirectResponse
+   * @return array|\Symfony\Component\HttpFoundation\RedirectResponse
    *   Build array or redirect response.
    */
   public function viewApplication(string $application_number): array|RedirectResponse {
