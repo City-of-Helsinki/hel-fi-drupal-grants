@@ -19,7 +19,7 @@ class MunicipalityService {
   /**
    * Logger Factory.
    *
-   * @var \Drupal\Core\Logger\LoggerChannel|LoggerChannelInterface
+   * @var \Drupal\Core\Logger\LoggerChannel|\Drupal\Core\Logger\LoggerChannelInterface
    */
   protected LoggerChannel|LoggerChannelInterface $loggerChannel;
 

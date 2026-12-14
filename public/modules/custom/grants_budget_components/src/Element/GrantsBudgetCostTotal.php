@@ -38,8 +38,6 @@ class GrantsBudgetCostTotal extends WebformCompositeBase {
     ];
   }
 
-  // @codingStandardsIgnoreStart
-
   /**
    * Process default values and values from submitted data.
    *
@@ -54,7 +52,7 @@ class GrantsBudgetCostTotal extends WebformCompositeBase {
     $column = '';
     $fieldarray = [];
     foreach ($element['#collect_field'] as $key => $value) {
-    if ($value !== 0 && strstr($element['#collect_field'][$key], '%%')) {
+      if ($value !== 0 && strstr($element['#collect_field'][$key], '%%')) {
         [$field, $column] = explode('%%', $element['#collect_field'][$key]);
         $fieldarray[] = ['fieldName' => $field, 'columnName' => $column];
       }
@@ -80,7 +78,5 @@ class GrantsBudgetCostTotal extends WebformCompositeBase {
 
     return $element;
   }
-
-  // @codingStandardsIgnoreEnd
 
 }

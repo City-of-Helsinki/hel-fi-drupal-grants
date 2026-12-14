@@ -72,7 +72,7 @@ class WebformNavigationControllerTest extends GrantsHandlerKernelTestBase {
   /**
    * The mocked application getter service.
    *
-   * @var \Prophecy\Prophecy\ObjectProphecy|ApplicationGetterServiceInterface
+   * @var \Prophecy\Prophecy\ObjectProphecy|\Drupal\grants_handler\ApplicationGetterServiceInterface
    */
   protected ObjectProphecy|ApplicationGetterServiceInterface $applicationGetterService;
 

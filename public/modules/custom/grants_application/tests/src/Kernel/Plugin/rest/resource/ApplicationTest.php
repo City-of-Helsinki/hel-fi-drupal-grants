@@ -72,9 +72,8 @@ final class ApplicationTest extends KernelTestBase implements ServiceModifierInt
   /**
    * {@inheritdoc}
    */
-  // @codingStandardsIgnoreStart
+  // phpcs:ignore DrupalPractice.Objects.StrictSchemaDisabled.StrictConfigSchema
   protected $strictConfigSchema = FALSE;
-  // @codingStandardsIgnoreEnd
 
   /**
    * {@inheritdoc}
