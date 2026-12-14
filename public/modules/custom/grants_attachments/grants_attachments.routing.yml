@@ -1,7 +1,0 @@
-grants_attachments.delete_attachment:
-  path: '/delete-grants-attachments/{submission_id}/{integration_id}'
-  defaults:
-    _title: 'Delete attachment'
-    _controller: '\Drupal\grants_attachments\Controller\GrantsAttachmentsController::deleteAttachment'
-  requirements:
-    _custom_access: '\Drupal\grants_handler\Controller\ApplicationController::accessByApplicationNumber'
