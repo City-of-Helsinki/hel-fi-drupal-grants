@@ -237,7 +237,11 @@ export const FileRepeater = ({
                 )}
                 id={`${rowId}_file`}
                 invalid={index === 0 && Boolean(fieldErrors.length)}
-                label={`${label} (${index + 1})`}
+                label={Drupal.t(
+                  'Attachment @number',
+                  { '@number': String(index + 1) },
+                  { context: 'Grants application' },
+                )}
                 language={drupalSettings.path.currentLanguage}
                 // 20mb in bytes
                 maxSize={20 * 1024 * 1024}

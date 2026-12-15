@@ -735,6 +735,10 @@ msgid "The application ran into an unrecoverable error. Please refresh the page 
 msgstr "Ett oväntat fel uppstod i formuläret. Uppdatera sidan för att fortsätta."
 
 msgctxt "Grants application"
+msgid "Attachment @number"
+msgstr "Bilaga @number"
+
+msgctxt "Grants application"
 msgid "Add new attachment"
 msgstr "Lägg till ny bilaga"
 

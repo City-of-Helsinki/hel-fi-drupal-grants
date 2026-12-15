@@ -218,12 +218,12 @@ describe('FileRepeater.tsx', () => {
     });
   });
 
-  test('labels the field and its file inputs with the schema title', () => {
+  test('labels the field with the schema title and numbers the file inputs', () => {
     renderRepeater({ initial: { files: [{}, {}] }, onValue: () => {} });
 
     expect(document.querySelector('legend')?.textContent).toBe('Other attachment');
-    expect(screen.getByLabelText('Other attachment (1)')).toBe(fileInput(0));
-    expect(screen.getByLabelText('Other attachment (2)')).toBe(fileInput(1));
+    expect(screen.getByLabelText('Attachment 1')).toBe(fileInput(0));
+    expect(screen.getByLabelText('Attachment 2')).toBe(fileInput(1));
   });
 
   test('shows one empty row and the add button', () => {
