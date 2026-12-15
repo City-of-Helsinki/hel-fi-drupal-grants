@@ -113,9 +113,6 @@
             "drupal/autologout": {
                 "Pseudonymize logging of user data.": "patches/autologout_2.0.5-gdpr-pseudonymize-logging.patch"
             },
-            "drupal/crop": {
-                "Fix encoded paths for files": "patches/AU-2225-fix-encoded-paths.patch"
-            },
             "drupal/externalauth": {
                 "Pseudonymize logging of user data.": "patches/externalauth-2.0.8-gdpr-pseudonymize-logging.patch"
             },
