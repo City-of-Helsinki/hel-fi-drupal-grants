@@ -228,7 +228,6 @@ final class ApplicationController extends ControllerBase {
 
       case 'OK':
       default:
-
         break;
     }
     if ($message != NULL) {
@@ -380,7 +379,6 @@ final class ApplicationController extends ControllerBase {
         ->condition('type', 'service')
         ->condition('field_webform', $webform_id);
       // @codingStandardsIgnoreEnd
-
       $res = $query->execute();
       if (empty($res)) {
         // If we end up here, the real issue is with content input.

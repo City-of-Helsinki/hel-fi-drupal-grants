@@ -97,7 +97,7 @@ class ProfileConnector {
    * @return array
    *   Profile content with required fields.
    *
-   * @throws GrantsProfileException
+   * @throws \Drupal\grants_profile\GrantsProfileException
    */
   protected function initGrantsProfileRegisteredCommunity($profileData, array $companyData): array {
 

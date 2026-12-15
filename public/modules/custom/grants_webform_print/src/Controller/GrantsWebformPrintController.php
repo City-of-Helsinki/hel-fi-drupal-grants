@@ -42,7 +42,7 @@ class GrantsWebformPrintController extends ControllerBase {
    * @param \Symfony\Component\DependencyInjection\ContainerInterface $container
    *   Containers.
    *
-   * @return GrantsWebformPrintController
+   * @return \Drupal\grants_webform_print\Controller\GrantsWebformPrintController
    *   Controller object.
    */
   public static function create(ContainerInterface $container) {

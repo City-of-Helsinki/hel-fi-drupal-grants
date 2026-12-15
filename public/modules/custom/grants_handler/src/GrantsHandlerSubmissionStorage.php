@@ -4,6 +4,7 @@ namespace Drupal\grants_handler;
 
 use Drupal\Core\Entity\EntityHandlerInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\grants_metadata\ApplicationDataService;
 use Drupal\grants_metadata\AtvSchema;
@@ -15,6 +16,7 @@ use Drupal\helfi_helsinki_profiili\HelsinkiProfiiliUserData;
 use Drupal\helfi_helsinki_profiili\ProfiiliException;
 use Drupal\webform\WebformSubmissionInterface;
 use Drupal\webform\WebformSubmissionStorage;
+use Psr\Log\LogLevel;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -75,6 +77,13 @@ class GrantsHandlerSubmissionStorage extends WebformSubmissionStorage {
   protected MessageService $messageService;
 
   /**
+   * The route match.
+   *
+   * @var \Drupal\Core\Routing\RouteMatchInterface
+   */
+  protected RouteMatchInterface $routeMatch;
+
+  /**
    * {@inheritdoc}
    */
   public static function createInstance(
@@ -111,6 +120,10 @@ class GrantsHandlerSubmissionStorage extends WebformSubmissionStorage {
 
     $instance->data = [];
 
+    /** @var \Drupal\Core\Routing\RouteMatchInterface $routeMatch */
+    $routeMatch = $container->get('current_route_match');
+    $instance->routeMatch = $routeMatch;
+
     /** @var static $instance */
     return $instance;
   }
@@ -124,7 +137,6 @@ class GrantsHandlerSubmissionStorage extends WebformSubmissionStorage {
    * @inheritdoc
    */
   public function saveData(WebformSubmissionInterface $webform_submission, $delete_first = TRUE) {
-
   }
 
   /**
@@ -133,7 +145,7 @@ class GrantsHandlerSubmissionStorage extends WebformSubmissionStorage {
    * There is no need to do more access checks here because document
    * is already loaded.
    *
-   * @return \Drupal\webform\WebformSubmissionInterface
+   * @return \Drupal\webform\WebformSubmissionInterface|null
    *   Submission matching the given data.
    */
   public function loadByAtvDocument(string $serial, string $webformId, AtvDocument $document): ?WebformSubmissionInterface {
@@ -167,8 +179,16 @@ class GrantsHandlerSubmissionStorage extends WebformSubmissionStorage {
       $this->data[$submission->id()] = $appData;
     }
     catch (\Exception $exception) {
+      $isApplicationList = in_array($this->routeMatch->getRouteName(), [
+        'grants_oma_asiointi.front',
+        'grants_oma_asiointi.applications_list',
+      ], TRUE);
+      $logLevel = $isApplicationList ? LogLevel::NOTICE : LogLevel::ERROR;
+
       $this->loggerFactory->get('GrantsHandlerSubmissionStorage')
-        ->error('Document %appno not found when loading WebformSubmission: %submission. Error: %msg',
+        ->log(
+          $logLevel,
+          'Document %appno not found when loading WebformSubmission: %submission. Error: %msg',
           [
             '%appno' => $id['applicationNumber'],
             '%submission' => $submission->uuid(),

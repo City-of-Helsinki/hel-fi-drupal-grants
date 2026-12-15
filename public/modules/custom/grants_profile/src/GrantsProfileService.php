@@ -17,6 +17,7 @@ use Drupal\helfi_api_base\AuditLog\Event\AuditLogEvent;
 use GuzzleHttp\Exception\ConnectException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use function Sentry\captureException;
 
 /**
  * Handle all profile functionality.
@@ -163,7 +164,7 @@ class GrantsProfileService {
    *   Ensure the profile is valid at least to the given date.
    *   Defaults to current time +1 year.
    *
-   * @return bool|AtvDocument
+   * @return bool|\Drupal\helfi_atv\AtvDocument
    *   Did save succeed?
    *
    * @throws \Drupal\grants_profile\GrantsProfileException
@@ -306,7 +307,7 @@ class GrantsProfileService {
           '%error' => $e->getMessage(),
         ]);
 
-      \Sentry\captureException($e);
+      captureException($e);
     }
     return $newProfile;
   }
@@ -624,7 +625,7 @@ class GrantsProfileService {
    * @param int $timestamp
    *   Timestamp of last time notification was shown.
    *
-   * @return bool|AtvDocument
+   * @return bool|\Drupal\helfi_atv\AtvDocument
    *   Was the notification shown?
    *
    * @throws \Drupal\grants_profile\GrantsProfileException

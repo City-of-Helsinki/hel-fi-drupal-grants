@@ -8095,18 +8095,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/AsukaPienaData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/AsukaPienaData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/AsukaPienaData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\AsukasYleisToimData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8125,25 +8113,7 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/AsukasYleisToimData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/AsukasYleisToimData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/AsukasYleisToimData.php
-
-		-
 			message: '#^Property Drupal\\Core\\TypedData\\Plugin\\DataType\\Map\:\:\$values \(array\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/CompensationPreviousYearData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/CompensationPreviousYearData.php
@@ -8155,19 +8125,7 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/CompensationPreviousYearData.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/CompensationPreviousYearData.php
-
-		-
 			message: '#^Property Drupal\\Core\\TypedData\\Plugin\\DataType\\Map\:\:\$values \(array\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/CompensationTypeData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/CompensationTypeData.php
@@ -8175,12 +8133,6 @@ parameters:
 		-
 			message: '#^Result of \|\| is always true\.$#'
 			identifier: booleanOr.alwaysTrue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/CompensationTypeData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/CompensationTypeData.php
 
@@ -8221,18 +8173,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/HyteedPienData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/HyteedPienData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/HyteedPienData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\HyteedYleisData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8247,18 +8187,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\HyteedYleisData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/HyteedYleisData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/HyteedYleisData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/HyteedYleisData.php
 
@@ -8281,18 +8209,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/HyvinYleisData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/HyvinYleisData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/HyvinYleisData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\KaskoIltapaivaLisaData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8307,18 +8223,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\KaskoIltapaivaLisaData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KaskoIltapaivaLisaData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KaskoIltapaivaLisaData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KaskoIltapaivaLisaData.php
 
@@ -8341,18 +8245,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KaskoToimintaData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KaskoToimintaData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KaskoToimintaData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\KaskoYleisavustusData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8367,18 +8259,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\KaskoYleisavustusData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KaskoYleisavustusData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KaskoYleisavustusData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KaskoYleisavustusData.php
 
@@ -8401,18 +8281,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaErillisData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaErillisData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaErillisData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\KuvaKehaData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8427,18 +8295,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\KuvaKehaData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaKehaData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaKehaData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaKehaData.php
 
@@ -8461,18 +8317,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaPerusData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaPerusData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaPerusData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\KuvaProjektiData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8487,18 +8331,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\KuvaProjektiData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaProjektiData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaProjektiData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaProjektiData.php
 
@@ -8521,18 +8353,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaToimintaData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaToimintaData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/KuvaToimintaData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\LiikuntaLaitosData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8547,18 +8367,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\LiikuntaLaitosData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaLaitosData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaLaitosData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaLaitosData.php
 
@@ -8581,18 +8389,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaSuunnistusData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaSuunnistusData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaSuunnistusData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\LiikuntaTapahtumaData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8607,18 +8403,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\LiikuntaTapahtumaData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaTapahtumaData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaTapahtumaData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaTapahtumaData.php
 
@@ -8641,18 +8425,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaTilankayttoData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaTilankayttoData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaTilankayttoData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\LiikuntaYleisData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8667,18 +8439,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\LiikuntaYleisData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaYleisData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaYleisData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/LiikuntaYleisData.php
 
@@ -8701,18 +8461,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoLeiriData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoLeiriData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoLeiriData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\NuorisoLeiriSelvitysData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8727,18 +8475,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\NuorisoLeiriSelvitysData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoLeiriSelvitysData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoLeiriSelvitysData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoLeiriSelvitysData.php
 
@@ -8761,18 +8497,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoLomaData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoLomaData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoLomaData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\NuorisoProjektiData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8787,18 +8511,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\NuorisoProjektiData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoProjektiData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoProjektiData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoProjektiData.php
 
@@ -8821,18 +8533,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoToimintaData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoToimintaData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoToimintaData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\NuorisoToimintaPalkkaData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8851,18 +8551,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoToimintaPalkkaData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoToimintaPalkkaData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisoToimintaPalkkaData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\NuorisotoimiProjektiData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8877,18 +8565,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\NuorisotoimiProjektiData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisotoimiProjektiData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisotoimiProjektiData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/NuorisotoimiProjektiData.php
 
@@ -8929,18 +8605,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/SotepeYleisData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/SotepeYleisData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/SotepeYleisData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\TyollisyysData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8955,18 +8619,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\TyollisyysData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/TyollisyysData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/TyollisyysData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/TyollisyysData.php
 
@@ -8989,18 +8641,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/TyollisyysavustusHakemusData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/TyollisyysavustusHakemusData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/TyollisyysavustusHakemusData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\YleisavustusHakemusData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -9019,18 +8659,6 @@ parameters:
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/YleisavustusHakemusData.php
 
 		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/YleisavustusHakemusData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/YleisavustusHakemusData.php
-
-		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\YmparistoYleisData\:\:getValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -9045,18 +8673,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\grants_metadata\\Plugin\\DataType\\YmparistoYleisData\:\:setValue\(\) has parameter \$values with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/YmparistoYleisData.php
-
-		-
-			message: '#^Property Drupal\\Core\\TypedData\\TypedData\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: public/modules/custom/grants_metadata/src/Plugin/DataType/YmparistoYleisData.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: public/modules/custom/grants_metadata/src/Plugin/DataType/YmparistoYleisData.php
 

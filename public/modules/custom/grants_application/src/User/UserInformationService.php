@@ -56,7 +56,7 @@ class UserInformationService {
    * @todo Figure out what this data actually is
    * and document it here.
    *
-   * @return GrantsProfile
+   * @return \Drupal\grants_application\User\GrantsProfile
    *   The grants profile.
    */
   public function getGrantsProfileContent(): GrantsProfile {
@@ -188,7 +188,7 @@ class UserInformationService {
    *   The applicant type id.
    */
   public function getApplicantTypeId(): int {
-    return match($this->getApplicantType()){
+    return match ($this->getApplicantType()) {
       'private_person' => 0,
       'unregistered_community' => 1,
       'registered_community' => 2,
