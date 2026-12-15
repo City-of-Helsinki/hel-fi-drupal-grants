@@ -21,8 +21,11 @@ import { TestProvider } from '../../testutils/TestProvider';
 // repeater against a plain file input instead.
 vi.mock('hds-react', async (importOriginal) => ({
   ...(await importOriginal<typeof import('hds-react')>()),
-  FileInput: ({ id, onChange }: { id: string; onChange: (files: File[]) => void }) => (
-    <input id={id} onChange={(event) => onChange(Array.from(event.target.files ?? []))} type='file' />
+  FileInput: ({ id, label, onChange }: { id: string; label: string; onChange: (files: File[]) => void }) => (
+    <>
+      <label htmlFor={id}>{label}</label>
+      <input id={id} onChange={(event) => onChange(Array.from(event.target.files ?? []))} type='file' />
+    </>
   ),
 }));
 
@@ -54,14 +57,13 @@ const Harness = ({ initial, onValue, rawErrors, schema, uiSchema }: Omit<Harness
       {...({
         formData: value,
         idSchema: { $id: 'root_attachments_step_attachments_section_other_files' },
-        label: 'Other attachment',
         name: 'other_files',
         onChange: (next: FileRepeaterValue) => {
           setValue(next);
           onValue(next);
         },
         rawErrors,
-        schema: schema ?? { type: 'object' },
+        schema: { title: 'Other attachment', type: 'object', ...schema },
         uiSchema: { 'misc:file-type': 0, 'ui:field': 'atvFileRepeater', ...uiSchema },
       } as unknown as FieldProps)}
     />
@@ -214,6 +216,14 @@ describe('FileRepeater.tsx', () => {
       // The error isn't repeated on the file input.
       expect(document.getElementById('root_attachments_step_attachments_section_other_files_0_file-error')).toBeNull();
     });
+  });
+
+  test('labels the field and its file inputs with the schema title', () => {
+    renderRepeater({ initial: { files: [{}, {}] }, onValue: () => {} });
+
+    expect(document.querySelector('legend')?.textContent).toBe('Other attachment');
+    expect(screen.getByLabelText('Other attachment (1)')).toBe(fileInput(0));
+    expect(screen.getByLabelText('Other attachment (2)')).toBe(fileInput(1));
   });
 
   test('shows one empty row and the add button', () => {

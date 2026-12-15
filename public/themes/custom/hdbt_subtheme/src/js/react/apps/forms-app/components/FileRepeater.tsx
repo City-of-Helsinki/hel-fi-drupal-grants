@@ -75,7 +75,6 @@ const fileFromRow = (row: FileRepeaterRow): File[] =>
 export const FileRepeater = ({
   formData,
   idSchema,
-  label,
   name,
   onChange,
   rawErrors,
@@ -85,6 +84,7 @@ export const FileRepeater = ({
   uiSchema,
 }: FieldProps) => {
   const { t } = useTranslation();
+  const label = String(uiSchema?.['ui:title'] ?? schema?.title ?? name);
   const [refreshKey, setRefreshKey] = useState(0);
   const shouldRenderPreview = useAtomValue(shouldRenderPreviewAtom);
   const isEmptyPreview = useAtomValue(isEmptyPreviewAtom);
