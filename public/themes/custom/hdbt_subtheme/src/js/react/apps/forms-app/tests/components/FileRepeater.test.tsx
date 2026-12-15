@@ -1,12 +1,16 @@
-import type { FieldProps } from '@rjsf/utils';
+import type { FieldProps, RJSFSchema } from '@rjsf/utils';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   DEFAULT_MAX_FILES,
+  DESCRIPTION_MAX_LENGTH,
+  DESCRIPTION_REQUIRED_ERROR,
   FileRepeater,
   type FileRepeaterValue,
+  getDescriptionMaxLength,
   getMaxFiles,
+  isMissingDescription,
   withDescription,
 } from '../../components/FileRepeater';
 import { SubmitStates } from '../../enum/SubmitStates';
@@ -33,6 +37,8 @@ type HarnessProps = {
   initial?: FileRepeaterValue;
   onValue: (value: FileRepeaterValue | undefined) => void;
   preview?: boolean;
+  rawErrors?: string[];
+  schema?: Record<string, unknown>;
   submitState?: string;
   uiSchema?: Record<string, unknown>;
 };
@@ -40,7 +46,7 @@ type HarnessProps = {
 /**
  * Feeds the field's changes back to it, like RJSF does.
  */
-const Harness = ({ initial, onValue, uiSchema }: Omit<HarnessProps, 'preview' | 'submitState'>) => {
+const Harness = ({ initial, onValue, rawErrors, schema, uiSchema }: Omit<HarnessProps, 'preview' | 'submitState'>) => {
   const [value, setValue] = useState<FileRepeaterValue | undefined>(initial);
 
   return (
@@ -54,6 +60,8 @@ const Harness = ({ initial, onValue, uiSchema }: Omit<HarnessProps, 'preview' | 
           setValue(next);
           onValue(next);
         },
+        rawErrors,
+        schema: schema ?? { type: 'object' },
         uiSchema: { 'misc:file-type': 0, 'ui:field': 'atvFileRepeater', ...uiSchema },
       } as unknown as FieldProps)}
     />
@@ -133,6 +141,78 @@ describe('FileRepeater.tsx', () => {
     test('drops an empty description so the mapping default applies', () => {
       expect(withDescription({ fileName: 'a.pdf', description: 'Budget' }, '')).toEqual({ fileName: 'a.pdf' });
       expect(withDescription({ fileName: 'a.pdf', description: 'Budget' }, '   ')).toEqual({ fileName: 'a.pdf' });
+    });
+  });
+
+  describe('description options', () => {
+    const schemaWithDescription = (description: RJSFSchema): RJSFSchema => ({
+      properties: { files: { items: { properties: { description }, type: 'object' }, type: 'array' } },
+      type: 'object',
+    });
+
+    test('reads the description max length from the schema', () => {
+      expect(getDescriptionMaxLength(undefined)).toBe(DESCRIPTION_MAX_LENGTH);
+      expect(getDescriptionMaxLength(schemaWithDescription({ type: 'string' }))).toBe(DESCRIPTION_MAX_LENGTH);
+      expect(getDescriptionMaxLength(schemaWithDescription({ maxLength: 100, type: 'string' }))).toBe(100);
+    });
+
+    test('a description is missing only from a row with a file', () => {
+      expect(isMissingDescription({})).toBe(false);
+      expect(isMissingDescription({ description: 'Only text' })).toBe(false);
+      expect(isMissingDescription({ fileName: 'a.pdf' })).toBe(true);
+      expect(isMissingDescription({ description: '  ', fileName: 'a.pdf' })).toBe(true);
+      expect(isMissingDescription({ description: 'Rent', fileName: 'a.pdf' })).toBe(false);
+    });
+
+    test('uses the title and max length of the schema', () => {
+      renderRepeater({
+        onValue: () => {},
+        schema: schemaWithDescription({ maxLength: 100, title: 'Description of the attachment', type: 'string' }),
+      });
+
+      expect(descriptionInput(0).maxLength).toBe(100);
+      expect(screen.getByLabelText('Description of the attachment')).toBe(descriptionInput(0));
+    });
+
+    test('defaults to the attachment description label', () => {
+      renderRepeater({ onValue: () => {} });
+
+      expect(descriptionInput(0).maxLength).toBe(DESCRIPTION_MAX_LENGTH);
+      expect(screen.getByLabelText('Attachment description')).toBe(descriptionInput(0));
+    });
+
+    test('requires the description only on rows with a file', () => {
+      renderRepeater({
+        initial: { files: [{ fileName: 'a.pdf', integrationID: ATV_HREF, size: 1 }, {}] },
+        onValue: () => {},
+        uiSchema: { 'misc:description-required': true },
+      });
+
+      expect(descriptionInput(0).required).toBe(true);
+      expect(descriptionInput(1).required).toBe(false);
+    });
+
+    test('shows the missing description error on the rows missing it', () => {
+      renderRepeater({
+        initial: {
+          files: [
+            { fileName: 'a.pdf', integrationID: ATV_HREF, size: 1 },
+            { description: 'Rent', fileName: 'b.pdf', integrationID: ATV_HREF.replace('123', '124'), size: 1 },
+          ],
+        },
+        onValue: () => {},
+        rawErrors: [DESCRIPTION_REQUIRED_ERROR],
+        uiSchema: { 'misc:description-required': true },
+      });
+
+      const rowError = (index: number) =>
+        document.getElementById(`root_attachments_step_attachments_section_other_files_${index}_description-error`);
+
+      expect(rowError(0)?.textContent).toContain(DESCRIPTION_REQUIRED_ERROR);
+      expect(rowError(1)).toBeNull();
+      expect(screen.getAllByText(DESCRIPTION_REQUIRED_ERROR)).toHaveLength(1);
+      // The error isn't repeated on the file input.
+      expect(document.getElementById('root_attachments_step_attachments_section_other_files_0_file-error')).toBeNull();
     });
   });
 

@@ -1,4 +1,4 @@
-import type { FieldProps, UiSchema } from '@rjsf/utils';
+import type { FieldProps, RJSFSchema, UiSchema } from '@rjsf/utils';
 import { Button, FileInput as HDSFileInput, IconCross, IconPlus, TextInput } from 'hds-react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useRef, useState } from 'react';
@@ -32,11 +32,32 @@ export const DEFAULT_MAX_FILES = 20;
 
 export const DESCRIPTION_MAX_LENGTH = 255;
 
+export const DESCRIPTION_REQUIRED_ERROR = 'file.description_required';
+
 export const getMaxFiles = (uiSchema: UiSchema | undefined): number => {
   const value = Number(uiSchema?.['misc:max-files']);
 
   return Number.isInteger(value) && value > 0 ? value : DEFAULT_MAX_FILES;
 };
+
+/**
+ * Get the schema of the description field of a row, if the schema has one.
+ */
+export const getDescriptionSchema = (schema: RJSFSchema | undefined): RJSFSchema | undefined => {
+  const items = (schema?.properties?.files as RJSFSchema | undefined)?.items;
+  const description = items && !Array.isArray(items) ? (items as RJSFSchema).properties?.description : undefined;
+
+  return description && typeof description === 'object' ? description : undefined;
+};
+
+export const getDescriptionMaxLength = (schema: RJSFSchema | undefined): number => {
+  const value = Number(getDescriptionSchema(schema)?.maxLength);
+
+  return Number.isInteger(value) && value > 0 ? value : DESCRIPTION_MAX_LENGTH;
+};
+
+export const isMissingDescription = (row: FileRepeaterRow | undefined): boolean =>
+  Boolean(row?.fileName) && !row?.description?.trim();
 
 export const withDescription = (row: FileRepeaterRow, description: string): FileRepeaterRow => {
   const { description: _previous, ...rest } = row;
@@ -60,6 +81,7 @@ export const FileRepeater = ({
   rawErrors,
   readonly,
   required,
+  schema,
   uiSchema,
 }: FieldProps) => {
   const { t } = useTranslation();
@@ -74,6 +96,12 @@ export const FileRepeater = ({
   const fileType = uiSchema?.['misc:file-type'] as number;
   const isRequired = required || Boolean(uiSchema?.['misc:required']);
   const maxFiles = getMaxFiles(uiSchema);
+  const descriptionRequired = Boolean(uiSchema?.['misc:description-required']);
+  const descriptionMaxLength = getDescriptionMaxLength(schema);
+  const descriptionTitle = getDescriptionSchema(schema)?.title;
+  const descriptionLabel = descriptionTitle
+    ? t(descriptionTitle)
+    : Drupal.t('Attachment description', {}, { context: 'grants_attachments' });
   const fieldFormats = getFieldFormats(uiSchema);
   const baseId = idSchema?.$id ?? name;
 
@@ -173,7 +201,10 @@ export const FileRepeater = ({
 
   const disabled = readonly || isEmptyPreview;
   const canAdd = !disabled && rows.length < maxFiles;
-  const errorText = formatErrors(rawErrors);
+  const descriptionError = t(DESCRIPTION_REQUIRED_ERROR);
+  const hasDescriptionError = Boolean(rawErrors?.includes(descriptionError));
+  const fieldErrors = rawErrors?.filter((error) => error !== descriptionError) ?? [];
+  const errorText = fieldErrors.length ? formatErrors(fieldErrors) : undefined;
 
   return (
     <fieldset className='hdbt-form--file-repeater' id={baseId} key={refreshKey}>
@@ -185,6 +216,7 @@ export const FileRepeater = ({
         const key = keysRef.current[index];
         const rowId = `${baseId}_${index}`;
         const hasFile = Boolean(row.integrationID);
+        const descriptionInvalid = hasDescriptionError && isMissingDescription(row);
         const canRemove =
           !disabled && (isDraft || !hasFile) && (rows.length > 1 || hasFile || Boolean(row.description));
 
@@ -204,7 +236,7 @@ export const FileRepeater = ({
                   { context: 'Grants application' },
                 )}
                 id={`${rowId}_file`}
-                invalid={index === 0 && Boolean(rawErrors?.length)}
+                invalid={index === 0 && Boolean(fieldErrors.length)}
                 label={`${label} (${index + 1})`}
                 language={drupalSettings.path.currentLanguage}
                 // 20mb in bytes
@@ -218,13 +250,16 @@ export const FileRepeater = ({
             <TextInput
               className='hdbt-form--file-repeater__description'
               disabled={disabled}
+              errorText={descriptionInvalid ? descriptionError : undefined}
               id={`${rowId}_description`}
-              label={Drupal.t('Attachment description', {}, { context: 'grants_attachments' })}
-              maxLength={DESCRIPTION_MAX_LENGTH}
+              invalid={descriptionInvalid}
+              label={descriptionLabel}
+              maxLength={descriptionMaxLength}
               onChange={(event) => {
                 const { value } = event.target;
                 updateRow(key, (current) => withDescription(current, value));
               }}
+              required={descriptionRequired && Boolean(row.fileName)}
               value={row.description ?? ''}
             />
             {canRemove && (

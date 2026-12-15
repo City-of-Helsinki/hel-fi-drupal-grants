@@ -504,9 +504,11 @@ async function handleField(
   if (field.widget === 'atvFileRepeater') {
     const repeater = page.locator(`#${fieldId}`);
     await expect(repeater.locator('legend').first()).toContainText(t(fieldTitle));
-    const descriptionLabel = await page.evaluate(
-      () => (window as any).Drupal.t('Attachment description', {}, { context: 'grants_attachments' }),
-    );
+    const descriptionLabel = field.fileDescriptionTitleKey
+      ? t(field.fileDescriptionTitleKey)
+      : await page.evaluate(
+        () => (window as any).Drupal.t('Attachment description', {}, { context: 'grants_attachments' }),
+      );
     await expect(page.locator(`label[for="${fieldId}_0_description"]`)).toContainText(descriptionLabel);
 
     if (shouldFill) {
