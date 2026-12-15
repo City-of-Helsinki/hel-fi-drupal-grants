@@ -709,50 +709,8 @@ parameters:
 			path: public/modules/custom/grants_applicant_info/src/TypedData/Definition/ApplicantInfoDefinition.php
 
 		-
-			message: '#^Function _grants_application_create_menu_links\(\) has parameter \$links with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/grants_application/grants_application.install
-
-		-
 			message: '#^Function grants_application_install\(\) has parameter \$is_syncing with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: public/modules/custom/grants_application/grants_application.install
-
-		-
-			message: '#^Function grants_application_update_11001\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: public/modules/custom/grants_application/grants_application.install
-
-		-
-			message: '#^Function grants_application_update_11002\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: public/modules/custom/grants_application/grants_application.install
-
-		-
-			message: '#^Function grants_application_update_9000\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: public/modules/custom/grants_application/grants_application.install
-
-		-
-			message: '#^Function grants_application_update_9001\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: public/modules/custom/grants_application/grants_application.install
-
-		-
-			message: '#^Function grants_application_update_9002\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: public/modules/custom/grants_application/grants_application.install
-
-		-
-			message: '#^Function grants_application_update_9003\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: public/modules/custom/grants_application/grants_application.install
 
@@ -1889,18 +1847,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: public/modules/custom/grants_application/tests/src/Kernel/ApplicationServiceTest.php
-
-		-
-			message: '#^Method Drupal\\Tests\\grants_application\\Kernel\\Controller\\ApplicationControllerTest\:\:alter\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: public/modules/custom/grants_application/tests/src/Kernel/Controller/ApplicationControllerTest.php
-
-		-
-			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 2
-			path: public/modules/custom/grants_application/tests/src/Kernel/Controller/ApplicationControllerTest.php
 
 		-
 			message: '#^Method Drupal\\Tests\\grants_application\\Kernel\\Entity\\ApplicationSubmissionLockTest\:\:alter\(\) has no return type specified\.$#'
