@@ -183,15 +183,16 @@ describe('FileRepeater.tsx', () => {
       expect(screen.getByLabelText('Attachment description')).toBe(descriptionInput(0));
     });
 
-    test('requires the description only on rows with a file', () => {
+    test('marks the description required on every row', () => {
       renderRepeater({
         initial: { files: [{ fileName: 'a.pdf', integrationID: ATV_HREF, size: 1 }, {}] },
         onValue: () => {},
         uiSchema: { 'misc:description-required': true },
       });
 
+      // Also before the row has a file, so the marker doesn't appear mid-upload.
       expect(descriptionInput(0).required).toBe(true);
-      expect(descriptionInput(1).required).toBe(false);
+      expect(descriptionInput(1).required).toBe(true);
     });
 
     test('shows the missing description error on the rows missing it', () => {

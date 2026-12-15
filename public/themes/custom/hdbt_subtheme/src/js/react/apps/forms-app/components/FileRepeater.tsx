@@ -263,7 +263,7 @@ export const FileRepeater = ({
                 const { value } = event.target;
                 updateRow(key, (current) => withDescription(current, value));
               }}
-              required={descriptionRequired && Boolean(row.fileName)}
+              required={descriptionRequired}
               value={row.description ?? ''}
             />
             {canRemove && (
