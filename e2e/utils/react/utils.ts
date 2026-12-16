@@ -131,6 +131,88 @@ export async function uploadAttachments(page: Page, fileInput: Locator, field: S
 }
 
 /**
+ * Uploads files with descriptions to a file repeater field.
+ *
+ * The first row gets its description before the file and the second row
+ * after it, so both orders are covered. The preview shows each file as
+ * "name: description", joined with a comma.
+ *
+ * @param page
+ *   The Playwright page instance.
+ * @param fieldId
+ *   The DOM id of the repeater field.
+ * @param field
+ *   The repeater field being filled.
+ * @param rowCount
+ *   How many rows to fill.
+ *
+ * @return Promise<string[]>
+ *   The filled rows as they appear in the preview.
+ */
+export async function fillFileRepeater(
+  page: Page,
+  fieldId: string,
+  field: StepField,
+  rowCount = 2,
+): Promise<string[]> {
+  const rows: string[] = [];
+
+  for (let index = 0; index < rowCount; index++) {
+    if (index > 0) {
+      await page.click(`#${fieldId}_add`);
+    }
+
+    const fileInput = page.locator(`#${fieldId}_${index}_file`);
+    const descriptionInput = page.locator(`#${fieldId}_${index}_description`);
+    await expect(fileInput).toBeAttached();
+    await expect(descriptionInput).toBeVisible();
+
+    const attachment = reserveAttachment(field);
+    const description = `Liitteen ${index + 1} kuvaus`;
+
+    if (index % 2 === 0) {
+      await descriptionInput.fill(description);
+    }
+
+    const uploadDone = page.waitForResponse(r => r.url().includes('/upload'), { timeout: 15_000 });
+    await fileInput.setInputFiles(path.join(ATTACHMENTS_DIR, attachment));
+    const response = await uploadDone;
+    if (!response.ok()) {
+      throw new Error(
+        `Uploading ${attachment} to "${field.fieldName}" failed with ` +
+        `status ${response.status()}: ${await response.text()}`
+      );
+    }
+    await expect(page.locator(`#${fieldId} .hdbt-form--fileinput`).nth(index)).toContainText(attachment);
+
+    if (index % 2 === 1) {
+      await descriptionInput.fill(description);
+    }
+    await expect(descriptionInput).toHaveValue(description);
+
+    rows.push(`${attachment}: ${description}`);
+  }
+
+  return rows;
+}
+
+/**
+ * Splits a filled file repeater value back into its rows.
+ *
+ * @param value
+ *   The value stored by fillFileRepeater, rows joined with a comma.
+ *
+ * @return Array<{ fileName: string; description: string }>
+ *   The file name and description of every row.
+ */
+export function fileRepeaterRows(value: string): Array<{ fileName: string; description: string }> {
+  return value.split(', ').map((row) => {
+    const [fileName, ...description] = row.split(': ');
+    return { fileName, description: description.join(': ') };
+  });
+}
+
+/**
  * Returns a function that looks up translated text by key.
  *
  * Use the returned function anywhere you need a field label or message
