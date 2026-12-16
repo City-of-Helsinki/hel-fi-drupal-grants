@@ -1,5 +1,3 @@
-// biome-ignore-all lint/suspicious/noExplicitAny: This file has many references to form data that is always any
-
 import { getDefaultRegistry } from '@rjsf/core';
 import type {
   ArrayFieldTemplateProps,
@@ -7,6 +5,7 @@ import type {
   IconButtonProps,
   ObjectFieldTemplatePropertyType,
   ObjectFieldTemplateProps,
+  RJSFSchema,
 } from '@rjsf/utils';
 import { Accordion, type AccordionTheme, Button, Fieldset, IconCross, IconPlus, Notification } from 'hds-react';
 import { useAtomValue } from 'jotai';
@@ -21,6 +20,8 @@ import {
   isEmptyPreviewAtom,
   shouldRenderPreviewAtom,
 } from '../store';
+import type { FormSchema } from '../types/FormSchema';
+import type { RJSFFormData } from '../types/RJSFFormData';
 import type { UiSchema } from '../types/UiSchema';
 import { ALLOWED_HTML_TAGS, formatErrors, getTooltip } from '../utils';
 import { ApplicantInfo, PreviewApplicantInfo } from './ApplicantInfo';
@@ -34,8 +35,8 @@ import { ApplicantInfo, PreviewApplicantInfo } from './ApplicantInfo';
  * @param {ReactElement} element - Rendered field element
  * @return {object} - Field props
  */
-const getFieldProps = (element?: ReactElement): { formData?: any; schema?: any; uiSchema?: UiSchema } =>
-  (element?.props ?? {}) as { formData?: any; schema?: any; uiSchema?: UiSchema };
+const getFieldProps = (element?: ReactElement): { formData?: RJSFFormData; schema?: RJSFSchema; uiSchema?: UiSchema } =>
+  (element?.props ?? {}) as { formData?: RJSFFormData; schema?: RJSFSchema; uiSchema?: UiSchema };
 
 export const ArrayFieldTemplate = ({
   canAdd,
@@ -61,8 +62,9 @@ export const ArrayFieldTemplate = ({
         const value = getFieldProps(item?.children).formData;
         return value && Object.keys(value).length;
       })
-      // biome-ignore lint/correctness/useJsxKeyInIterable: Item contains key already
-      .map((item) => <ArrayFieldItemTemplate {...{ ...item, canAdd: false, hasRemove: false, hasToolbar: false }} />);
+      .map(({ key, ...item }) => (
+        <ArrayFieldItemTemplate key={key} {...{ ...item, canAdd: false, hasRemove: false, hasToolbar: false }} />
+      ));
 
     return (
       <>
@@ -83,9 +85,8 @@ export const ArrayFieldTemplate = ({
   return (
     <div>
       {description && <div className='hdbt-form--description'>{htmlToReact(description, ALLOWED_HTML_TAGS)}</div>}
-      {items.map((item) => (
-        // biome-ignore lint/correctness/useJsxKeyInIterable: Item contains key already
-        <ArrayFieldItemTemplate {...item} />
+      {items.map(({ key, ...item }) => (
+        <ArrayFieldItemTemplate key={key} {...item} />
       ))}
       {/* Array-level errors (e.g. too few items) sit next to the add button, and take the focus on error. */}
       {!!rawErrors?.length && (
@@ -186,7 +187,8 @@ const PreviewSection = ({
 };
 
 export const ObjectFieldTemplate = ({ idSchema, properties, schema, uiSchema }: ObjectFieldTemplateProps) => {
-  const { _isSection, _step, description, title } = schema;
+  const { description, title } = schema;
+  const { _isSection, _step } = schema as FormSchema;
   const steps = useAtomValue(formStepsAtom);
   const isEmptyPreview = useAtomValue(isEmptyPreviewAtom);
   const [stepIndex, { id: stepId }] = useAtomValue(getCurrentStepAtom);
@@ -342,7 +344,7 @@ export const ObjectFieldTemplate = ({ idSchema, properties, schema, uiSchema }: 
   }
 
   const hasRequiredChild = Object.values(uiSchema || {}).some(
-    (child) => typeof child === 'object' && child !== null && (child as any)['misc:required'],
+    (child) => typeof child === 'object' && child !== null && (child as Record<string, unknown>)['misc:required'],
   );
 
   const visibleFieldsetProperties = properties.filter(
@@ -377,7 +379,7 @@ const toKebab = (value: string) =>
     .toLowerCase();
 
 // Map classes to field types.
-const fieldTypeToken = (schema: any, uiSchema: any): string | null => {
+const fieldTypeToken = (schema: RJSFSchema, uiSchema: UiSchema | undefined): string | null => {
   const uiField = uiSchema?.['ui:field'];
   const uiWidget = uiSchema?.['ui:widget'];
   if (uiField) return toKebab(String(uiField));
@@ -393,15 +395,18 @@ const fieldTypeToken = (schema: any, uiSchema: any): string | null => {
 export const FieldTemplate = (props: FieldTemplateProps) => {
   const shouldRenderPreview = useAtomValue(shouldRenderPreviewAtom);
   const { schema } = props;
+  const { _isSection, _step } = schema as FormSchema;
+  // Boolean subschemas would have no `type`, so reading them as objects is safe.
+  const sectionProps = Object.values((schema.properties || {}) as Record<string, RJSFSchema>);
 
   // Don't render wrapping divs around preview items.
-  if (shouldRenderPreview && (schema as any)._step) {
+  if (shouldRenderPreview && _step) {
     return <>{props.children}</>;
   }
 
   // Don't render empty sections in preview.
-  if (shouldRenderPreview && (schema as any)._isSection) {
-    const allNull = Object.values((schema.properties || {}) as Record<string, any>).every((p) => p.type === 'null');
+  if (shouldRenderPreview && _isSection) {
+    const allNull = sectionProps.every((p) => p.type === 'null');
     if (allNull) return null;
   }
 
@@ -409,13 +414,12 @@ export const FieldTemplate = (props: FieldTemplateProps) => {
   // Sections whose allOf/then condition is not met have only empty placeholder objects
   // in their base schema (e.g. project_measures_wrapper: {type:object, default:{}}),
   // which have no sub-properties and would render as nothing.
-  if (!shouldRenderPreview && (schema as any)._isSection) {
-    const sectionProps = Object.values((schema.properties || {}) as Record<string, any>);
-    const hasVisibleContent = sectionProps.some((p: any) => {
+  if (!shouldRenderPreview && _isSection) {
+    const hasVisibleContent = sectionProps.some((p) => {
       if (p.type === 'null') return false;
       if (p.type === 'object') {
-        const sub = p.properties as Record<string, any> | undefined;
-        return !!sub && Object.values(sub).some((s: any) => s?.type !== 'null');
+        const sub = p.properties as Record<string, RJSFSchema> | undefined;
+        return !!sub && Object.values(sub).some((s) => s?.type !== 'null');
       }
       return true; // string, integer, number, boolean, array — always renderable
     });

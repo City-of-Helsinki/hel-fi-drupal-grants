@@ -3,7 +3,8 @@ import { Fieldset, RadioButton } from 'hds-react';
 import { useAtomValue } from 'jotai';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-
+import { defaultRadioButtonStyle } from '@/react/common/constants/radioButtonStyle';
+import { htmlToReact } from '@/react/common/helpers/htmlToReact';
 import {
   formDataAtomRef,
   getSubventionFieldsAtom,
@@ -11,9 +12,7 @@ import {
   isReadOnlyAtom,
   shouldRenderPreviewAtom,
 } from '../../store';
-import { getSubventionSum, ALLOWED_HTML_TAGS } from '../../utils';
-import { htmlToReact } from '@/react/common/helpers/htmlToReact';
-import { defaultRadioButtonStyle } from '@/react/common/constants/radioButtonStyle';
+import { ALLOWED_HTML_TAGS, getSubventionSum } from '../../utils';
 import { PreviewInput } from '../Input';
 
 const MEDIUM_MIN = 20000;

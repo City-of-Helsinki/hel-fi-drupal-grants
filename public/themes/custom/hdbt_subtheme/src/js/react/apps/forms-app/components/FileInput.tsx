@@ -1,8 +1,3 @@
-// biome-ignore-all lint/correctness/useHookAtTopLevel: @todo UHF-12501
-// biome-ignore-all lint/correctness/useExhaustiveDependencies: @todo UHF-12501
-// biome-ignore-all lint/suspicious/useIterableCallbackReturn: @todo UHF-12501
-// biome-ignore-all lint/style/noNonNullAssertion: @todo UHF-12501
-// biome-ignore-all lint/suspicious/noExplicitAny: @todo UHF-12501
 import type { FieldProps, UiSchema } from '@rjsf/utils';
 import { Checkbox, FileInput as HDSFileInput } from 'hds-react';
 import { useAtomValue, useSetAtom } from 'jotai';
@@ -12,8 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { defaultCheckboxStyle } from '@/react/common/constants/checkboxStyle';
 import { SubmitStates } from '../enum/SubmitStates';
 import {
-  formConfigAtom,
   getApplicationNumberAtom,
+  getFormConfigAtom,
   isEmptyPreviewAtom,
   pushNotificationAtom,
   shouldRenderPreviewAtom,
@@ -85,7 +80,7 @@ const filesFromATVData = (value?: ATVFile): File[] => {
  *
  * Add 'misc:multiple': 'true' to uiSchema to enable the feature.
  */
-const multipleFilesFromATVData = (value?: { files: ATVFile[] } | { files?: [] }): any => {
+const multipleFilesFromATVData = (value?: { files: ATVFile[] } | { files?: [] }): File[] => {
   if (!value?.files?.length) {
     return [];
   }
@@ -151,7 +146,8 @@ export const FileInput = ({
   const shouldRenderPreview = useAtomValue(shouldRenderPreviewAtom);
   const isEmptyPreview = useAtomValue(isEmptyPreviewAtom);
   const applicationNumber = useAtomValue(getApplicationNumberAtom);
-  const { token } = useAtomValue(formConfigAtom)!;
+  // getApplicationNumberAtom already throws if the form config is not initialized.
+  const { submitState, token } = useAtomValue(getFormConfigAtom);
   const pushNotification = useSetAtom(pushNotificationAtom);
   const { 'misc:file-type': fileType, 'misc:required': miscRequired } = uiSchema as UiSchema & {
     'misc:file-type': number;
@@ -168,7 +164,6 @@ export const FileInput = ({
     { context: 'Grants application' },
   );
   const defaultValue = multipleFiles ? multipleFilesFromATVData(formData) : filesFromATVData(formData);
-  const submitState = useAtomValue(formConfigAtom)?.submitState;
   const isDraft = submitState === SubmitStates.DRAFT;
 
   if (shouldRenderPreview) {

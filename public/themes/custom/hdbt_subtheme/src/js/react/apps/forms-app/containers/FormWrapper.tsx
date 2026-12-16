@@ -1,8 +1,7 @@
-// biome-ignore-all lint/suspicious/noPrototypeBuiltins: @todo UHF-12501
-// biome-ignore-all lint/suspicious/noExplicitAny: @todo UHF-12501
 import type { RJSFSchema } from '@rjsf/utils';
 import { useSetAtom, useStore } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
+import type { JSONSchema7Definition } from 'json-schema';
 import { useCallback } from 'react';
 import { SubmitStates } from '../enum/SubmitStates';
 import { useTranslateData } from '../hooks/useTranslateData';
@@ -18,6 +17,9 @@ import {
   pushNotificationAtom,
 } from '../store';
 import type { ATVFile } from '../types/ATVFile';
+import type { ResponseData } from '../types/Data';
+import type { FormSchema } from '../types/FormSchema';
+import type { RJSFFormData } from '../types/RJSFFormData';
 import {
   addApplicantInfoStep,
   findFieldsWithOption,
@@ -28,14 +30,22 @@ import {
 import { RJSFFormContainer } from './RJSFFormContainer';
 
 /**
+ * Form config as returned by the backend.
+ */
+type FormResponseData = ResponseData & {
+  form_data?: RJSFFormData;
+  last_changed?: number;
+};
+
+/**
  * Get form paths for dangling arrays in dot notation.
  *
- * @param {any} element - current form element
+ * @param {unknown} element - current form element
  * @param {string} prefix - current form element path in dot notation
  *
  * @yields {string} - form element path
  */
-function* getDanglingArrayPaths(element: any, prefix: string = ''): IterableIterator<string> {
+function* getDanglingArrayPaths(element: unknown, prefix: string = ''): IterableIterator<string> {
   if (typeof element === 'object' && !Array.isArray(element) && element !== null) {
     // Functional loops mess up generator function, so use for - of loop here.
     for (const [key, value] of Object.entries(element)) {
@@ -57,17 +67,17 @@ function* getDanglingArrayPaths(element: any, prefix: string = ''): IterableIter
 /**
  * Iterate over all attachments in a form data object.
  *
- * @param {any} element - Form data object
+ * @param {unknown} element - Form data object
  *
  * @yields {ATVFile} - Attachment
  */
-function* getAttachments(element: any): IterableIterator<ATVFile> {
+function* getAttachments(element: unknown): IterableIterator<ATVFile> {
   if (!element || typeof element !== 'object') {
     return;
   }
 
-  if (element.hasOwnProperty('fileId')) {
-    yield element;
+  if (Object.hasOwn(element, 'fileId')) {
+    yield element as ATVFile;
   }
 
   for (const [, value] of Object.entries(element)) {
@@ -85,7 +95,7 @@ function* getAttachments(element: any): IterableIterator<ATVFile> {
  *
  * @return {object} - Fixed form data
  */
-const fixDanglingArrays = (formData: any, schema: RJSFSchema) => {
+const fixDanglingArrays = (formData: RJSFFormData, schema: RJSFSchema) => {
   const objectPaths = Array.from(getDanglingArrayPaths(formData));
 
   objectPaths.forEach((path) => {
@@ -108,33 +118,31 @@ const fixDanglingArrays = (formData: any, schema: RJSFSchema) => {
  * @param {object} data - Raw data from server
  * @return {object} - Resulting data
  */
-const transformData = (data: any) => {
+const transformData = (data: FormResponseData) => {
   const { settings, form_data: formData, schema: originalSchema, ui_schema: originalUiSchema } = data;
 
   const [schema, ui_schema] = addApplicantInfoStep(originalSchema, originalUiSchema, settings?.applicant_type);
   const { definitions, properties } = schema;
-  const transformedProperties: any = {};
+  const transformedProperties: Record<string, FormSchema> = {};
 
   const fixedFormData = fixDanglingArrays(formData, schema);
 
   // Add _step property to each form step
   if (properties) {
-    Object.entries(properties).forEach((property: any) => {
-      const [key, value] = property;
-      transformedProperties[key] = { ...value, _step: key };
+    Object.entries(properties).forEach(([key, value]) => {
+      transformedProperties[key] = { ...(value as RJSFSchema), _step: key };
     });
   }
 
   // Add _isSection property to each form section
   if (definitions) {
-    Object.entries(definitions).forEach((definition: any) => {
-      const [key, definitionValue] = definition;
-
+    Object.entries(definitions).forEach(([key, definitionValue]) => {
       if (key.charAt(0) !== '_') {
-        Object.entries((definitionValue as any).properties).forEach((subProperty: any) => {
-          const [subKey, subValue] = subProperty;
-          if ((subValue as any)?.type === 'object') {
-            (definitions[key] as any).properties[subKey]._isSection = true;
+        const sectionProperties = (definitionValue as RJSFSchema).properties as Record<string, JSONSchema7Definition>;
+        Object.entries(sectionProperties).forEach(([, subValue]) => {
+          const section = subValue as FormSchema | undefined;
+          if (section?.type === 'object') {
+            section._isSection = true;
           }
         });
       }
@@ -161,7 +169,7 @@ export const FormWrapper = ({
 }: {
   applicationTypeId: string;
   formIdentifier: string;
-  data: any;
+  data: FormResponseData;
   token: string;
 }) => {
   const store = useStore();
@@ -199,7 +207,7 @@ export const FormWrapper = ({
 
     pushNotification({ children: <div>{Array.isArray(error) ? error.join('\n') : error}</div>, label, type: 'error' });
   };
-  const submitData = async (submittedData: any): Promise<void> => {
+  const submitData = async (submittedData: RJSFFormData): Promise<void> => {
     setIsSubmitting(true);
 
     const cleanedData = stripExcludedFields(submittedData, excludedFields);
@@ -242,7 +250,7 @@ export const FormWrapper = ({
     setAvus2Data({ attachmentsInfo, statusUpdates, events, messages });
   }
 
-  const saveDraft = async (submittedData: any) => {
+  const saveDraft = async (submittedData: RJSFFormData) => {
     const cleanedData = stripExcludedFields(submittedData, excludedFields);
 
     const response = await fetch(`/${currentLanguage}/applications/${formIdentifier}/${readApplicationNumber()}`, {

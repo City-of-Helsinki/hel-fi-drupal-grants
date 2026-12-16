@@ -1,16 +1,12 @@
-// biome-ignore-all lint/correctness/noUnusedFunctionParameters: @todo UHF-12501
-// biome-ignore-all lint/suspicious/noExplicitAny: @todo UHF-12501
-
 import type { RJSFSchema } from '@rjsf/utils';
 import { useAtomValue, type WritableAtom } from 'jotai';
 
 import { getCurrentStepAtom } from '../store';
+import type { RJSFFormData } from '../types/RJSFFormData';
 
-export const StaticStepsContainer = ({
-  formDataAtom,
-  schema,
-}: {
-  formDataAtom: WritableAtom<any, [update: unknown], any>;
+// RJSFFormContainer passes these props, but none of the current static steps use them.
+export const StaticStepsContainer = (_props: {
+  formDataAtom: WritableAtom<RJSFFormData, [update: unknown], RJSFFormData>;
   schema: RJSFSchema;
 }) => {
   const currentStep = useAtomValue(getCurrentStepAtom)[1];

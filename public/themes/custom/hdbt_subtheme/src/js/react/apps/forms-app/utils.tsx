@@ -1,5 +1,6 @@
 import type { RJSFSchema, RJSFValidationError, UiSchema } from '@rjsf/utils';
 import { Tooltip } from 'hds-react';
+import type { JSONSchema7Definition } from 'json-schema';
 import { htmlToReact } from '@/react/common/helpers/htmlToReact';
 import { UserType } from './enum/UserType';
 import { communitySettings, privatePersonSettings, unregisteredCommunitySettings } from './formConstants';
@@ -260,10 +261,8 @@ export const addApplicantInfoStep = (
 ): [RJSFSchema, UiSchema] => {
   const { definitions, properties } = schema;
 
-  // biome-ignore lint/suspicious/noExplicitAny: Refactor this
-  let rootProperty: any;
-  // biome-ignore lint/suspicious/noExplicitAny: Refactor this
-  let definition: any;
+  let rootProperty: JSONSchema7Definition;
+  let definition: JSONSchema7Definition;
   let uiSchemaAdditions: UiSchema;
 
   if (userType === UserType.PRIVATE_PERSON) {
@@ -345,13 +344,12 @@ export const setNestedProperty = (obj: Record<string, unknown>, path: string, va
  * from the payload sent to the backend. Paths are root-relative dot notation
  * with no leading dot, e.g. 'step.section.field'.
  *
- * @param {any} data - Form data
+ * @param {T} data - Form data
  * @param {string[]} paths - Paths to remove
  *
- * @return {any} - Cloned data without the listed paths
+ * @return {T} - Cloned data without the listed paths
  */
-// biome-ignore lint/suspicious/noExplicitAny: Refactor this
-export const stripExcludedFields = (data: any, paths: string[]): any => {
+export const stripExcludedFields = <T,>(data: T, paths: string[]): T => {
   if (!paths.length) {
     return data;
   }
@@ -366,10 +364,13 @@ export const stripExcludedFields = (data: any, paths: string[]): any => {
       return;
     }
 
-    const parent = keys.reduce((acc, key) => (acc == null ? acc : acc[key]), clone);
+    const parent = keys.reduce<unknown>(
+      (acc, key) => (acc == null ? acc : (acc as Record<string, unknown>)[key]),
+      clone,
+    );
 
     if (parent && typeof parent === 'object') {
-      delete parent[last];
+      delete (parent as Record<string, unknown>)[last];
     }
   });
 

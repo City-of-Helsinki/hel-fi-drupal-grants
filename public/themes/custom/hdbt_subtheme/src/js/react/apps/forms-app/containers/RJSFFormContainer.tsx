@@ -109,7 +109,7 @@ export const RJSFFormContainer = ({
   formDataAtom: WritableAtom<RJSFFormData, [update: unknown], RJSFFormData>;
   saveDraft: (data: RJSFFormData) => Promise<void>;
   schema: RJSFSchema;
-  submitData: (data: IChangeEvent) => void;
+  submitData: (data: RJSFFormData) => void;
   uiSchema: UiSchema;
 }) => {
   const { t } = useTranslation();

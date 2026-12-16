@@ -1,6 +1,6 @@
 import type { WidgetProps } from '@rjsf/utils';
-import { render } from '@testing-library/react';
 import { customizeValidator } from '@rjsf/validator-ajv8';
+import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { TextInput } from '../../components/Input';
 import { communitySettings } from '../../formConstants';

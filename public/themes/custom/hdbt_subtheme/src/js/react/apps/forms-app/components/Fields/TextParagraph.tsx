@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: @todo UHF-12501
 import type { FieldProps, UiSchema } from '@rjsf/utils';
 import { Notification } from 'hds-react';
 import { useAtomValue } from 'jotai';
@@ -34,6 +33,7 @@ export const TextParagraph = ({ schema, uiSchema }: FieldProps) => {
     Array.isArray(items) &&
     items?.length &&
     items.map((p, index) => (
+      // biome-ignore lint/suspicious/noArrayIndexKey: Static schema items with no id; texts can repeat or be empty.
       <p className='hdbt-form--paragraph__content' key={index}>
         {htmlToReact(getTitle(p) ?? '', ALLOWED_HTML_TAGS)}
       </p>
@@ -43,7 +43,10 @@ export const TextParagraph = ({ schema, uiSchema }: FieldProps) => {
     <Notification label={title} className='hdbt-form--notification'>
       {Array.isArray(items) &&
         items?.length &&
-        items.map((p, index) => <p key={index}>{htmlToReact(getTitle(p) ?? '', ALLOWED_HTML_TAGS)}</p>)}
+        items.map((p, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: Static schema items with no id; texts can repeat or be empty.
+          <p key={index}>{htmlToReact(getTitle(p) ?? '', ALLOWED_HTML_TAGS)}</p>
+        ))}
     </Notification>
   ) : (
     <div className='hdbt-form--paragraph'>

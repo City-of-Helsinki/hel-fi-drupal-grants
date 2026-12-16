@@ -1,5 +1,3 @@
-// biome-ignore-all lint/suspicious/noExplicitAny: @todo UHF-12501
-
 import type { ValidationData } from '@rjsf/utils';
 import { Button, IconAngleLeft, IconAngleRight } from 'hds-react';
 import { useAtomValue, useSetAtom } from 'jotai';
@@ -14,6 +12,7 @@ import {
   raiseValidationCutoffAtom,
   setStepAtom,
 } from '../../store';
+import type { RJSFFormData } from '../../types/RJSFFormData';
 import { isDraft, keyErrorsByStep } from '../../utils';
 import { SaveDraftButton } from './SaveDraftButton';
 
@@ -22,7 +21,7 @@ export const FormActions = ({
   validatePartialForm,
 }: {
   saveDraft: () => Promise<void>;
-  validatePartialForm: () => ValidationData<any> | undefined;
+  validatePartialForm: () => ValidationData<RJSFFormData> | undefined;
 }) => {
   const readOnly = useAtomValue(isReadOnlyAtom);
   const finalAcceptance = useAtomValue(finalAcceptanceAtom);

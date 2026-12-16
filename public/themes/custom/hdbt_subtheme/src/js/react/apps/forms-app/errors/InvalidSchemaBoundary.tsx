@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: @todo UHF-12501
 import { Component, type ErrorInfo } from 'react';
 import { InvalidSchemaError } from './InvalidSchemaError';
 
@@ -43,6 +42,7 @@ export class InvalidSchemaBoundary extends Component<{ children: React.ReactNode
             <h3>Invalid schema</h3>
             <ul>
               {errors.split(',').map((error: string, index: number) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: Fragments split from the error text can repeat, and the list is static.
                 <li key={index}>{error}</li>
               ))}
             </ul>
