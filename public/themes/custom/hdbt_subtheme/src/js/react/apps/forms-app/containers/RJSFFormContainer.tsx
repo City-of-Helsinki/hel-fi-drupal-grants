@@ -2,6 +2,7 @@ import Form, { getDefaultRegistry, type IChangeEvent } from '@rjsf/core';
 import type {
   CustomValidator,
   ErrorTransformer,
+  FieldValidation,
   RegistryWidgetsType,
   RJSFSchema,
   RJSFValidationError,
@@ -9,7 +10,7 @@ import type {
 } from '@rjsf/utils';
 import { customizeValidator } from '@rjsf/validator-ajv8';
 import { Notification, NotificationSize } from 'hds-react';
-import { useAtomValue, useSetAtom, type WritableAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
 import type { FocusEvent, FormEvent, ReactNode } from 'react';
 import { createRef, useCallback, useEffect, useRef, useState } from 'react';
@@ -42,6 +43,7 @@ import { InvalidSchemaError } from '../errors/InvalidSchemaError';
 import { useDebounceCallback } from '../hooks/useDebounceCallback';
 import { localizeErrors } from '../localizeErrors';
 import {
+  type FormDataAtom,
   getCurrentStepAtom,
   getRequiredFileFieldsAtom,
   getStepsAtom,
@@ -61,6 +63,7 @@ import type { RJSFFormData } from '../types/RJSFFormData';
 import {
   expandConditionalRequiredErrors,
   focusError,
+  getAtPath,
   getSumMatchState,
   hasSumMatchValuesOnBothSides,
   isDraft,
@@ -99,6 +102,10 @@ const FieldErrorTemplate = () => null;
  * @param {RJSFFormContainerProps} props - JSX props
  * @return {JSX.Element} - Element that renders
  */
+// A node of RJSF's error handler. Nodes created here, for paths without form
+// data, have neither addError nor __errors yet.
+type ErrorNode = Partial<FieldValidation> & { [key: string]: unknown };
+
 export const RJSFFormContainer = ({
   formDataAtom,
   saveDraft,
@@ -106,7 +113,7 @@ export const RJSFFormContainer = ({
   submitData,
   uiSchema,
 }: {
-  formDataAtom: WritableAtom<RJSFFormData, [update: unknown], RJSFFormData>;
+  formDataAtom: FormDataAtom;
   saveDraft: (data: RJSFFormData) => Promise<void>;
   schema: RJSFSchema;
   submitData: (data: RJSFFormData) => void;
@@ -257,12 +264,8 @@ export const RJSFFormContainer = ({
       Array.from(steps).find(([, step]) => step.id === path.split('.')[0])?.[0] ?? 0;
 
     subventionFields.forEach((field) => {
-      const values = field.split('.').reduce((acc: RJSFFormData, curr) => acc?.[curr], formData) as
-        | Record<string, [unknown, { value: unknown }]>
-        | undefined;
-      const _field = field.split('.').reduce((acc: RJSFFormData, curr) => acc?.[curr], errors) as
-        | { addError: (msg: string) => void }
-        | undefined;
+      const values = getAtPath(formData, field) as Record<string, [unknown, { value: unknown }]> | undefined;
+      const _field = getAtPath(errors, field) as FieldValidation | undefined;
       const hasValues = values
         ? Object.entries(values).reduce((acc, [, curr]) => {
             const value = curr?.[1]?.value?.toString().trim();
@@ -284,7 +287,9 @@ export const RJSFFormContainer = ({
     });
 
     requiredFileFields.forEach((field) => {
-      const fileData = field.split('.').reduce((acc: RJSFFormData, curr) => acc?.[curr], formData);
+      const fileData = getAtPath(formData, field) as
+        | { fileName?: string; isDeliveredLater?: boolean; isIncludedInOtherFile?: boolean }
+        | undefined;
       const isFulfilled = fileData?.fileName || fileData?.isDeliveredLater || fileData?.isIncludedInOtherFile;
 
       if (!isFulfilled) {
@@ -297,9 +302,7 @@ export const RJSFFormContainer = ({
 
         // Only show inline error on the field itself if its step is validated
         if (getStepIndex(field) <= validationCutoff) {
-          const _field = field.split('.').reduce((acc: RJSFFormData, curr) => acc?.[curr], errors) as
-            | { addError: (msg: string) => void }
-            | undefined;
+          const _field = getAtPath(errors, field) as FieldValidation | undefined;
           _field?.addError(t('file.required'));
         }
       }
@@ -329,11 +332,10 @@ export const RJSFFormContainer = ({
 
       // The error handler only has nodes for paths present in form data, and
       // the field showing the rule's status has no data of its own.
-      // biome-ignore lint/suspicious/noExplicitAny: RJSF error handler is untyped
-      const node = rule.path.split('.').reduce((acc: any, key) => {
+      const node = rule.path.split('.').reduce<ErrorNode>((acc, key) => {
         acc[key] ??= {};
-        return acc[key];
-      }, errors);
+        return acc[key] as ErrorNode;
+      }, errors as ErrorNode);
 
       if (typeof node.addError === 'function') {
         node.addError(state.message);

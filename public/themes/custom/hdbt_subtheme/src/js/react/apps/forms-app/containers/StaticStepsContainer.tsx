@@ -1,13 +1,9 @@
 import type { RJSFSchema } from '@rjsf/utils';
-import { useAtomValue, type WritableAtom } from 'jotai';
+import { useAtomValue } from 'jotai';
 
-import { getCurrentStepAtom } from '../store';
-import type { RJSFFormData } from '../types/RJSFFormData';
+import { type FormDataAtom, getCurrentStepAtom } from '../store';
 
-export const StaticStepsContainer = (_props: {
-  formDataAtom: WritableAtom<RJSFFormData, [update: unknown], RJSFFormData>;
-  schema: RJSFSchema;
-}) => {
+export const StaticStepsContainer = (_props: { formDataAtom: FormDataAtom; schema: RJSFSchema }) => {
   const currentStep = useAtomValue(getCurrentStepAtom)[1];
 
   // @todo Bad use_preview.

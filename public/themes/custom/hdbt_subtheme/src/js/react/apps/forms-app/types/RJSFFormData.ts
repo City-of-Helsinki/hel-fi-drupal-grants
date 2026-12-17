@@ -1,2 +1,2 @@
-// biome-ignore lint/suspicious/noExplicitAny: RJSF's own default form data type (T = any).
-export type RJSFFormData = any;
+// Form data shape is defined per form by the runtime JSON schema.
+export type RJSFFormData = Record<string, unknown>;

@@ -1,5 +1,5 @@
 import type { RJSFSchema, RJSFValidationError } from '@rjsf/utils';
-import { atom } from 'jotai';
+import { atom, type WritableAtom } from 'jotai';
 import type { ReactNode } from 'react';
 import { SubmitStates } from './enum/SubmitStates';
 import { getUrlParts } from './testutils/Helpers';
@@ -69,10 +69,14 @@ export const discardStaleSession = (applicationNumber: string, serverTimestamp?:
   }
 };
 
-export const createFormDataAtom = (key: string, initialValue: RJSFFormData) => {
-  initialValue = initialValue && Array.isArray(initialValue) && !initialValue.length ? {} : initialValue;
+type FormDataUpdate = RJSFFormData | ((previous: RJSFFormData) => RJSFFormData);
+export type FormDataAtom = WritableAtom<RJSFFormData, [update: FormDataUpdate], void>;
 
-  const getInitialValue = () => {
+export const createFormDataAtom = (key: string, data: RJSFFormData | undefined): FormDataAtom => {
+  // The backend sends missing form data as nothing or an empty array.
+  const initialValue = !data || (Array.isArray(data) && !data.length) ? {} : data;
+
+  const getInitialValue = (): RJSFFormData => {
     const sessionItem = sessionStorage.getItem(key);
 
     if (!sessionItem) {
@@ -82,10 +86,10 @@ export const createFormDataAtom = (key: string, initialValue: RJSFFormData) => {
     return JSON.parse(sessionItem).data ?? {};
   };
 
-  const baseAtom = atom(getInitialValue());
+  const baseAtom = atom<RJSFFormData>(getInitialValue());
   const derivedAtom = atom(
     (get) => get(baseAtom),
-    (get, set, update) => {
+    (get, set, update: FormDataUpdate) => {
       const newValue = typeof update === 'function' ? update(get(baseAtom)) : update;
       set(baseAtom, newValue);
       sessionStorage.setItem(key, JSON.stringify({ timestamp: Math.floor(Date.now() / 1000), data: newValue }));
@@ -119,7 +123,7 @@ const readPersistedFormState = (applicationNumber: string, steps: Map<number, Fo
   }
 };
 
-export const formDataAtomRef = atom<RJSFFormData | null>(null);
+export const formDataAtomRef = atom<FormDataAtom | null>(null);
 const baseFormStateAtom = atom<FormState | undefined>(undefined);
 
 export const formStateAtom = atom(
@@ -395,7 +399,7 @@ export const shiftNotificationsAtom = atom(null, (_get, _set) => {
   _set(systemNotificationsAtom, (state) => state.slice(1));
 });
 
-type avus2Data = {
+export type Avus2Data = {
   attachmentsInfo: {
     attachmentsArray: Array<{ ID: string; label: string; value: string; valueType: string }[]>;
     generalInfoArray: Array<{ ID: string; label: string; valueType: string }>;
@@ -423,7 +427,7 @@ type avus2Data = {
     timeCreated: string;
   }>;
 };
-export const avus2DataAtom = atom<avus2Data | null>(null);
+export const avus2DataAtom = atom<Avus2Data | null>(null);
 export const shouldRenderPreviewAtom = atom((_get) => {
   const { currentStep } = _get(getFormStateAtom);
 

@@ -6,6 +6,7 @@ import { useCallback } from 'react';
 import { SubmitStates } from '../enum/SubmitStates';
 import { useTranslateData } from '../hooks/useTranslateData';
 import {
+  type Avus2Data,
   avus2DataAtom,
   createFormDataAtom,
   discardStaleSession,
@@ -95,7 +96,11 @@ function* getAttachments(element: unknown): IterableIterator<ATVFile> {
  *
  * @return {object} - Fixed form data
  */
-const fixDanglingArrays = (formData: RJSFFormData, schema: RJSFSchema) => {
+const fixDanglingArrays = (formData: RJSFFormData | undefined, schema: RJSFSchema) => {
+  if (!formData) {
+    return formData;
+  }
+
   const objectPaths = Array.from(getDanglingArrayPaths(formData));
 
   objectPaths.forEach((path) => {
@@ -179,7 +184,8 @@ export const FormWrapper = ({
   const readSubmitStatus = useAtomCallback(useCallback((get) => get(getSubmitStatusAtom), []));
   const transformedData = transformData({
     ...data,
-    form_data: data.form_data?.form_data ? data.form_data.form_data : data.form_data,
+    // Saved applications nest the form data one level deeper.
+    form_data: data.form_data?.form_data ? (data.form_data.form_data as RJSFFormData) : data.form_data,
   });
   const translatedData = useTranslateData(transformedData);
   const setAvus2Data = useSetAtom(avus2DataAtom);
@@ -245,7 +251,8 @@ export const FormWrapper = ({
   store.set(formDataAtomRef, formDataAtom);
 
   if (translatedData.status !== SubmitStates.DRAFT) {
-    const { attachmentsInfo, statusUpdates, events, messages } = translatedData.form_data;
+    // Submitted applications carry the case data from Avus2 in their form data.
+    const { attachmentsInfo, statusUpdates, events, messages } = translatedData.form_data as Avus2Data;
 
     setAvus2Data({ attachmentsInfo, statusUpdates, events, messages });
   }

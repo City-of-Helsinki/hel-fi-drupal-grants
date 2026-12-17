@@ -774,17 +774,13 @@ export const numberIsTooLarge = (value: string): boolean => {
 };
 
 /**
- * Pair texts of a static list with React keys derived from the text itself.
- *
- * Repeated texts get a running count suffix, so every key is unique and
- * stays the same between renders without relying on the array index.
+ * Read the value at a dot separated path, such as form data or the matching
+ * node of RJSF's error handler. Missing steps give undefined.
  */
-export const withContentKeys = (texts: string[]): { key: string; text: string }[] => {
-  const seen = new Map<string, number>();
-
-  return texts.map((text) => {
-    const count = seen.get(text) ?? 0;
-    seen.set(text, count + 1);
-    return { key: count ? `${text}#${count}` : text, text };
-  });
-};
+export const getAtPath = (value: unknown, path: string): unknown =>
+  path
+    .split('.')
+    .reduce<unknown>(
+      (acc, key) => (acc !== null && typeof acc === 'object' ? (acc as Record<string, unknown>)[key] : undefined),
+      value,
+    );

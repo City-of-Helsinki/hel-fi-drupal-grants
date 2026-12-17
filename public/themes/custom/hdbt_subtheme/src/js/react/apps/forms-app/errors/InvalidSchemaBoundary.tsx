@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo } from 'react';
-import { withContentKeys } from '../utils';
+import { withContentKeys } from '@/react/common/helpers/ContentKeys';
 import { InvalidSchemaError } from './InvalidSchemaError';
 
 interface InvalidSchemaBoundaryState {
@@ -42,8 +42,8 @@ export class InvalidSchemaBoundary extends Component<{ children: React.ReactNode
           <div>
             <h3>Invalid schema</h3>
             <ul>
-              {withContentKeys(errors.split(',')).map(({ key, text }) => (
-                <li key={key}>{text}</li>
+              {withContentKeys(errors.split(','), (error) => error).map(({ key, item: error }) => (
+                <li key={key}>{error}</li>
               ))}
             </ul>
           </div>

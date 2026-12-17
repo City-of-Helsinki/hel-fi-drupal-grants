@@ -3,15 +3,14 @@ import { TextInput } from 'hds-react';
 import { useAtomValue } from 'jotai';
 import { type ComponentPropsWithRef, useEffect, useRef } from 'react';
 
-import { formDataAtomRef, getSubventionFieldsAtom, shouldRenderPreviewAtom } from '../../store';
+import { getFormDataAtom, getSubventionFieldsAtom, shouldRenderPreviewAtom } from '../../store';
 import { getSubventionSum, sanitizeNumericInput } from '../../utils';
 import { PreviewInput } from '../Input';
 
 export const SubventionSum = ({ idSchema, name, onChange, schema, uiSchema }: FieldProps) => {
   const shouldRenderPreview = useAtomValue(shouldRenderPreviewAtom);
   const fields = useAtomValue(getSubventionFieldsAtom);
-  const formDataAtom = useAtomValue(formDataAtomRef);
-  const data = useAtomValue(formDataAtom);
+  const data = useAtomValue(getFormDataAtom);
 
   const sum = getSubventionSum(
     data,

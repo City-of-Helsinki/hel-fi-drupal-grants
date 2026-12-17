@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { defaultRadioButtonStyle } from '@/react/common/constants/radioButtonStyle';
 import { htmlToReact } from '@/react/common/helpers/htmlToReact';
 import {
-  formDataAtomRef,
+  getFormDataAtom,
   getSubventionFieldsAtom,
   isEmptyPreviewAtom,
   isReadOnlyAtom,
@@ -30,8 +30,7 @@ export const GrantDurationRadio = ({ formData, idSchema, onChange, required, sch
   const shouldRenderPreview = useAtomValue(shouldRenderPreviewAtom);
   const isReadOnly = useAtomValue(isReadOnlyAtom);
   const isEmptyPreview = useAtomValue(isEmptyPreviewAtom);
-  const formDataAtom = useAtomValue(formDataAtomRef);
-  const rootFormData = useAtomValue(formDataAtom);
+  const rootFormData = useAtomValue(getFormDataAtom);
   const subventionFields = useAtomValue(getSubventionFieldsAtom);
 
   const sumStr = getSubventionSum(
