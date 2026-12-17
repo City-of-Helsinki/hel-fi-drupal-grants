@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[CoversClass(GrantsProfileService::class)]
 #[Group('grants_profile')]
 #[RunTestsInSeparateProcesses]
-final class GrantsProfileServiceKernelTest extends KernelTestBase {
+final class GrantsProfileServiceTest extends KernelTestBase {
 
   /**
    * The business id.
