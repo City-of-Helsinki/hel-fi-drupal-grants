@@ -234,9 +234,10 @@ export const generate = (spec: Specification, reference: Reference | null): Gene
         break;
       }
       case 'checkbox':
+        // The title is the checkbox label. A separate checkboxLabel would
+        // render the title twice: as the fieldset legend and next to the box.
         schema.type = 'boolean';
         if (element.required) schema.enum = [true];
-        ui['ui:options'] = { checkboxLabel: titleKey };
         break;
       case 'sum':
         schema.type = 'string';
@@ -260,6 +261,9 @@ export const generate = (spec: Specification, reference: Reference | null): Gene
 
     if (addText(`${key}.tooltip`, element.tooltip)) {
       ui['ui:options'] = { ...(ui['ui:options'] || {}), ...tooltipOptions(key) };
+      // A checkbox shows a tooltip only inside a fieldset, which needs its own
+      // checkbox label. Same pattern as rent_market_based in the sport form.
+      if (element.type === 'checkbox') ui['ui:options'].checkboxLabel = 'boolean.yes';
     }
 
     return { key, schema, ui };
