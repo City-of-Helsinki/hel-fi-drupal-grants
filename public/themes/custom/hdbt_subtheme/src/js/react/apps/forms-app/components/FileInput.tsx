@@ -146,7 +146,6 @@ export const FileInput = ({
   const shouldRenderPreview = useAtomValue(shouldRenderPreviewAtom);
   const isEmptyPreview = useAtomValue(isEmptyPreviewAtom);
   const applicationNumber = useAtomValue(getApplicationNumberAtom);
-  // getApplicationNumberAtom already throws if the form config is not initialized.
   const { submitState, token } = useAtomValue(getFormConfigAtom);
   const pushNotification = useSetAtom(pushNotificationAtom);
   const { 'misc:file-type': fileType, 'misc:required': miscRequired } = uiSchema as UiSchema & {

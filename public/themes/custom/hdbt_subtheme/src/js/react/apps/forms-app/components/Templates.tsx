@@ -396,7 +396,6 @@ export const FieldTemplate = (props: FieldTemplateProps) => {
   const shouldRenderPreview = useAtomValue(shouldRenderPreviewAtom);
   const { schema } = props;
   const { _isSection, _step } = schema as FormSchema;
-  // Boolean subschemas would have no `type`, so reading them as objects is safe.
   const sectionProps = Object.values((schema.properties || {}) as Record<string, RJSFSchema>);
 
   // Don't render wrapping divs around preview items.

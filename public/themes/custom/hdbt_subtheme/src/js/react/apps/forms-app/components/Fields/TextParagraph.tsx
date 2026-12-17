@@ -4,7 +4,7 @@ import { useAtomValue } from 'jotai';
 import type { JSONSchema7Definition } from 'json-schema';
 import { htmlToReact } from '@/react/common/helpers/htmlToReact';
 import { shouldRenderPreviewAtom } from '../../store';
-import { ALLOWED_HTML_TAGS, getTooltip } from '../../utils';
+import { ALLOWED_HTML_TAGS, getTooltip, withContentKeys } from '../../utils';
 
 export const TextParagraph = ({ schema, uiSchema }: FieldProps) => {
   const shouldRenderPreview = useAtomValue(shouldRenderPreviewAtom);
@@ -29,24 +29,20 @@ export const TextParagraph = ({ schema, uiSchema }: FieldProps) => {
   };
 
   const tooltip = getTooltip(uiSchema);
+  const texts = withContentKeys(Array.isArray(items) ? items.map(getTitle) : []);
   const paragraphs =
-    Array.isArray(items) &&
-    items?.length &&
-    items.map((p, index) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: Static schema items with no id; texts can repeat or be empty.
-      <p className='hdbt-form--paragraph__content' key={index}>
-        {htmlToReact(getTitle(p) ?? '', ALLOWED_HTML_TAGS)}
+    texts.length > 0 &&
+    texts.map(({ key, text }) => (
+      <p className='hdbt-form--paragraph__content' key={key}>
+        {htmlToReact(text, ALLOWED_HTML_TAGS)}
       </p>
     ));
 
   return variant === 'infobox' ? (
     <Notification label={title} className='hdbt-form--notification'>
-      {Array.isArray(items) &&
-        items?.length &&
-        items.map((p, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: Static schema items with no id; texts can repeat or be empty.
-          <p key={index}>{htmlToReact(getTitle(p) ?? '', ALLOWED_HTML_TAGS)}</p>
-        ))}
+      {texts.map(({ key, text }) => (
+        <p key={key}>{htmlToReact(text, ALLOWED_HTML_TAGS)}</p>
+      ))}
     </Notification>
   ) : (
     <div className='hdbt-form--paragraph'>

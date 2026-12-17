@@ -2,8 +2,6 @@ import { Provider, type WritableAtom } from 'jotai';
 import { useHydrateAtoms } from 'jotai/utils';
 import type { JSX } from 'react';
 
-// Pairs of [atom, initial value]. Hydration only sets the value, so the atom's
-// own write arguments are irrelevant and any writable atom is accepted.
 type HydratableAtom = WritableAtom<unknown, [never], unknown>;
 type InitialValues = Iterable<readonly [HydratableAtom, unknown]>;
 

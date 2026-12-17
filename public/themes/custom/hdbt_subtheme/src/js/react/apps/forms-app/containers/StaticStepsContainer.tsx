@@ -4,7 +4,6 @@ import { useAtomValue, type WritableAtom } from 'jotai';
 import { getCurrentStepAtom } from '../store';
 import type { RJSFFormData } from '../types/RJSFFormData';
 
-// RJSFFormContainer passes these props, but none of the current static steps use them.
 export const StaticStepsContainer = (_props: {
   formDataAtom: WritableAtom<RJSFFormData, [update: unknown], RJSFFormData>;
   schema: RJSFSchema;

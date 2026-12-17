@@ -772,3 +772,19 @@ export const numberIsTooLarge = (value: string): boolean => {
   const numericValue = Number(value.replace(',', '.'));
   return Math.abs(numericValue) >= 1e21;
 };
+
+/**
+ * Pair texts of a static list with React keys derived from the text itself.
+ *
+ * Repeated texts get a running count suffix, so every key is unique and
+ * stays the same between renders without relying on the array index.
+ */
+export const withContentKeys = (texts: string[]): { key: string; text: string }[] => {
+  const seen = new Map<string, number>();
+
+  return texts.map((text) => {
+    const count = seen.get(text) ?? 0;
+    seen.set(text, count + 1);
+    return { key: count ? `${text}#${count}` : text, text };
+  });
+};

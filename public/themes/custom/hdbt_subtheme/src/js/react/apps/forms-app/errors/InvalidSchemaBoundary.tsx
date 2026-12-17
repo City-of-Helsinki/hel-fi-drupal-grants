@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo } from 'react';
+import { withContentKeys } from '../utils';
 import { InvalidSchemaError } from './InvalidSchemaError';
 
 interface InvalidSchemaBoundaryState {
@@ -41,9 +42,8 @@ export class InvalidSchemaBoundary extends Component<{ children: React.ReactNode
           <div>
             <h3>Invalid schema</h3>
             <ul>
-              {errors.split(',').map((error: string, index: number) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: Fragments split from the error text can repeat, and the list is static.
-                <li key={index}>{error}</li>
+              {withContentKeys(errors.split(',')).map(({ key, text }) => (
+                <li key={key}>{text}</li>
               ))}
             </ul>
           </div>

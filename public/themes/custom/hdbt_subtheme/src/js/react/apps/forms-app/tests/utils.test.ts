@@ -14,6 +14,7 @@ import {
   keyErrorsByStep,
   sortSelectOptions,
   sumFieldValues,
+  withContentKeys,
 } from '../utils';
 
 describe('Utils.ts', () => {
@@ -310,5 +311,20 @@ describe('sortSelectOptions', () => {
   test('does not change the original array', () => {
     sortSelectOptions(options, 'fi');
     expect(options[0].value).toBe('a');
+  });
+});
+
+describe('withContentKeys', () => {
+  test('uses the text as the key', () => {
+    expect(withContentKeys(['a', 'b'])).toEqual([
+      { key: 'a', text: 'a' },
+      { key: 'b', text: 'b' },
+    ]);
+  });
+
+  test('gives repeated and empty texts unique keys', () => {
+    const keys = withContentKeys(['a', '', 'a', '', 'a']).map(({ key }) => key);
+    expect(keys).toEqual(['a', '', 'a#1', '#1', 'a#2']);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });
