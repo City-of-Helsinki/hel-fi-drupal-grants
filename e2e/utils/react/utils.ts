@@ -183,7 +183,7 @@ export async function fillFileRepeater(
         `status ${response.status()}: ${await response.text()}`
       );
     }
-    await expect(page.locator(`#${fieldId} .hdbt-form--fileinput`).nth(index)).toContainText(attachment);
+    await expect(page.locator(`#${fieldId} .hdbt-form--file-repeater__row`).nth(index)).toContainText(attachment);
 
     if (index % 2 === 1) {
       await descriptionInput.fill(description);
