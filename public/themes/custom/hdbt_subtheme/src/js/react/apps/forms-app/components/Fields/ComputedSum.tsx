@@ -4,7 +4,7 @@ import { useAtomValue } from 'jotai';
 import { type ComponentPropsWithRef, useEffect } from 'react';
 
 import {
-  formDataAtomRef,
+  getFormDataAtom,
   getSumMatchRulesAtom,
   liveFormDataAtom,
   shouldRenderPreviewAtom,
@@ -17,8 +17,7 @@ type SourceShape = 'scalar' | 'subvention';
 
 export const ComputedSum = ({ formData, idSchema, name, onChange, rawErrors, schema, uiSchema }: FieldProps) => {
   const shouldRenderPreview = useAtomValue(shouldRenderPreviewAtom);
-  const formDataAtom = useAtomValue(formDataAtomRef);
-  const persistedData = useAtomValue(formDataAtom);
+  const persistedData = useAtomValue(getFormDataAtom);
   const liveData = useAtomValue(liveFormDataAtom);
   const data = liveData ?? persistedData;
   const sumMatchRules = useAtomValue(getSumMatchRulesAtom);

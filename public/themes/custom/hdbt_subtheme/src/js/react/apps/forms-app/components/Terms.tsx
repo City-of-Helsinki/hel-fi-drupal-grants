@@ -1,5 +1,3 @@
-// biome-ignore-all lint/security/noDangerouslySetInnerHtml: @todo UHF-12501
-
 import { Checkbox, Notification } from 'hds-react';
 import { useAtom, useAtomValue } from 'jotai';
 import { defaultCheckboxStyle } from '@/react/common/constants/checkboxStyle';
