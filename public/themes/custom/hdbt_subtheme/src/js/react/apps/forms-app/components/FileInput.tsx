@@ -18,7 +18,8 @@ import { PreviewInput } from './Input';
 
 type ATVFile = { fileId: number; fileName: string; fileType: string; href: string; size: number };
 
-type PersistedFile = Omit<ATVFile, 'href'> & {
+export type PersistedFile = Omit<ATVFile, 'href'> & {
+  description?: string;
   integrationID: string;
   isDeliveredLater?: boolean;
   isIncludedInOtherFile?: boolean;
@@ -30,7 +31,7 @@ type PersistedFile = Omit<ATVFile, 'href'> & {
  *
  * The backend reads one file per request, so each file gets its own request.
  */
-async function uploadFile(
+export async function uploadFile(
   field: string,
   applicationNumber: string,
   token: string,
@@ -56,7 +57,7 @@ async function uploadFile(
   return { ...(await response.json()), fileType };
 }
 
-const toPersistedFile = ({ href: integrationID, ...rest }: ATVFile): PersistedFile => ({
+export const toPersistedFile = ({ href: integrationID, ...rest }: ATVFile): PersistedFile => ({
   integrationID,
   isDeliveredLater: false,
   isIncludedInOtherFile: false,
@@ -90,6 +91,46 @@ const multipleFilesFromATVData = (value?: { files: ATVFile[] } | { files?: [] })
     return new File([data], file.fileName);
   });
 };
+
+export const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/**
+ * Delete a persisted file from ATV.
+ *
+ * @return null on success (or if the file was never uploaded), otherwise an
+ *   error message.
+ */
+export async function deleteFile(
+  applicationNumber: string,
+  token: string,
+  existingData: Pick<PersistedFile, 'integrationID'> | undefined,
+): Promise<string | null> {
+  if (!existingData?.integrationID) {
+    return null;
+  }
+
+  const fileUrl = new URL(existingData.integrationID);
+  const attachmentId = fileUrl.pathname.split('/').filter(Boolean).pop();
+
+  try {
+    const response = await fetch(
+      `/${drupalSettings.path.currentLanguage}/application/${applicationNumber}/delete/${attachmentId}`,
+      {
+        method: 'POST',
+        headers: { 'X-CSRF-Token': token },
+      },
+    );
+
+    if (!response.ok) {
+      const json = await response.json().catch(() => null);
+      return json?.error ?? 'Failed to remove file';
+    }
+  } catch (error) {
+    return errorMessage(error);
+  }
+
+  return null;
+}
 
 export const ALLOWED_FORMATS = [
   'doc',
@@ -183,8 +224,6 @@ export const FileInput = ({
     return <PreviewInput value={previewValue} label={label} uiSchema={uiSchema} />;
   }
 
-  const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
   /**
    * Show error notifications and reset the HDS FileInput.
    */
@@ -199,45 +238,14 @@ export const FileInput = ({
     setRefreshKey((prevKey) => prevKey + 1);
   };
 
-  /**
-   * Delete a persisted file from ATV.
-   *
-   * @return null on success (or if the file was never uploaded), otherwise an
-   *   error message.
-   */
-  const deleteFile = async (existingData: PersistedFile | undefined): Promise<string | null> => {
-    if (!existingData?.integrationID) {
-      return null;
-    }
-
-    const fileUrl = new URL(existingData.integrationID);
-    const attachmentId = fileUrl.pathname.split('/').filter(Boolean).pop();
-
-    try {
-      const response = await fetch(
-        `/${drupalSettings.path.currentLanguage}/application/${applicationNumber}/delete/${attachmentId}`,
-        {
-          method: 'POST',
-          headers: { 'X-CSRF-Token': token },
-        },
-      );
-
-      if (!response.ok) {
-        const json = await response.json().catch(() => null);
-        return json?.error ?? 'Failed to remove file';
-      }
-    } catch (error) {
-      return errorMessage(error);
-    }
-
-    return null;
-  };
+  const deleteExisting = (existingData: PersistedFile | undefined) =>
+    deleteFile(applicationNumber, token, existingData);
 
   /**
    * Upload/delete handler for a single file field.
    */
   const handleChange = async (files: File[], existingData: PersistedFile | undefined) => {
-    const deleteError = await deleteFile(existingData);
+    const deleteError = await deleteExisting(existingData);
     if (deleteError) {
       notifyErrors(t('file_removal_failed.title'), [deleteError]);
       return;
@@ -266,7 +274,7 @@ export const FileInput = ({
 
     if (existingFiles.length > files.length) {
       const removed = existingFiles.filter((item) => !files.some((file) => file.name === item.fileName));
-      const results = await Promise.all(removed.map((item) => deleteFile(item)));
+      const results = await Promise.all(removed.map((item) => deleteExisting(item)));
       const failed = removed.filter((_, i) => results[i] !== null);
 
       onChange({ files: existingFiles.filter((item) => !removed.includes(item) || failed.includes(item)) });

@@ -175,6 +175,7 @@ export const initializeFormAtom = atom(null, (_get, _set, formConfig: ResponseDa
     actingYears,
     applicantType,
     settings,
+    descriptionRequiredFields: Array.from(findFieldsWithOption(uiSchema, 'misc:description-required')),
     requiredFileFields: Array.from(findFieldsWithOption(uiSchema, 'misc:required')),
     schema,
     submitState: status || SubmitStates.DRAFT,
@@ -344,6 +345,11 @@ export const getSubventionFieldsAtom = atom((_get) => {
   const { subventionFields } = _get(getFormConfigAtom);
 
   return subventionFields;
+});
+export const getDescriptionRequiredFieldsAtom = atom((_get) => {
+  const { descriptionRequiredFields } = _get(getFormConfigAtom);
+
+  return descriptionRequiredFields ?? [];
 });
 export const getRequiredFileFieldsAtom = atom((_get) => {
   const { requiredFileFields } = _get(getFormConfigAtom);
