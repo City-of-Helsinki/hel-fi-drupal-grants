@@ -524,7 +524,7 @@ async function handleField(
     // When verifying, check every row still holds its file and description.
     else if (filledFields?.has(fieldId)) {
       for (const [index, row] of fileRepeaterRows(filledFields.get(fieldId)!).entries()) {
-        await expect(repeater.locator('.hdbt-form--fileinput').nth(index)).toContainText(row.fileName);
+        await expect(repeater.locator('.hdbt-form--file-repeater__row').nth(index)).toContainText(row.fileName);
         await expect(page.locator(`#${fieldId}_${index}_description`)).toHaveValue(row.description);
       }
     }
