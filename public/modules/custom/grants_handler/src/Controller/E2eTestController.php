@@ -143,7 +143,7 @@ class E2eTestController extends ControllerBase {
    *   ATV -app-env.
    */
   private function getAppEnvForAtv(string $appEnv): string {
-    return match($appEnv) {
+    return match ($appEnv) {
       'development' => 'DEV',
       'testing' => 'TEST',
       'staging' => 'STAGE',

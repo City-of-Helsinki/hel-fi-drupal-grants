@@ -15,6 +15,7 @@
  */
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\grants_handler\Helpers;
 
 /**
  * Implements hook_theme().
@@ -52,7 +53,7 @@ function grants_attachments_form_alter(&$form, FormStateInterface $form_state, $
   // to ATV.
   if (isset($form['#webform_id'])) {
     $bankAccount = $form_state->getValue('bank_account');
-    $otherAttachments = $form_state->getValue('muu_liite') ?? [];
+    $otherAttachments = Helpers::getMultipleElementRows($form_state->getValue('muu_liite'));
     $selectedAccountNumber = $bankAccount['account_number_select'] ?? FALSE;
     $bankAccountChanged = FALSE;
     $noConfirmationFile = TRUE;

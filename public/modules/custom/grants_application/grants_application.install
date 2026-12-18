@@ -139,7 +139,7 @@ function grants_application_update_content_lock(): void {
 /**
  * Create custom application submission entity.
  */
-function grants_application_update_9000() {
+function grants_application_update_9000(): void {
   $entity_type_manager = \Drupal::entityTypeManager();
   $entity_type = $entity_type_manager->getDefinition('application_submission');
   \Drupal::entityDefinitionUpdateManager()
@@ -149,7 +149,7 @@ function grants_application_update_9000() {
 /**
  * Install application metadata entity.
  */
-function grants_application_update_9001() {
+function grants_application_update_9001(): void {
   $entity_type_manager = \Drupal::entityTypeManager();
   $entity_type = $entity_type_manager->getDefinition('application_metadata');
   \Drupal::entityDefinitionUpdateManager()
@@ -161,14 +161,14 @@ function grants_application_update_9001() {
 /**
  * Update content lock config.
  */
-function grants_application_update_9002() {
+function grants_application_update_9002(): void {
   grants_application_update_content_lock();
 }
 
 /**
  * Add a name field to the application metadata.
  */
-function grants_application_update_9003() {
+function grants_application_update_9003(): void {
   $storage_definition = BaseFieldDefinition::create("string")
     ->setLabel(new TranslatableMarkup("Form identifier"))
     ->setSettings(["max_length" => 255])
@@ -188,7 +188,7 @@ function grants_application_update_9003() {
 /**
  * Helper function to create menu links.
  *
- * @param array $links
+ * @param array<mixed> $links
  *   Links as an array.
  */
 function _grants_application_create_menu_links(array $links): void {
@@ -231,7 +231,7 @@ function _grants_application_create_menu_links(array $links): void {
 /**
  * Add content lock menu links.
  */
-function grants_application_update_11001() {
+function grants_application_update_11001(): void {
   // Create locked content admin menu links.
   _grants_application_create_menu_links([
     1 => [
@@ -252,7 +252,7 @@ function grants_application_update_11001() {
 /**
  * Add side document id to the application submission entity.
  */
-function grants_application_update_11002() {
+function grants_application_update_11002(): void {
   $storage_definition = BaseFieldDefinition::create("string")
     ->setLabel(new TranslatableMarkup("Side document id"))
     ->setSettings(["max_length" => 255])

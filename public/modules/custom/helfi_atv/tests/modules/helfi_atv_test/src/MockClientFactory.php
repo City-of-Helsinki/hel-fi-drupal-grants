@@ -58,7 +58,7 @@ class MockClientFactory {
   /**
    * Add new response for mock handler.
    *
-   * @param Response|ResponseException $response
+   * @param \Drupal\helfi_atv_test\Response|\Drupal\helfi_atv_test\ResponseException $response
    *   The response or response exception.
    */
   public function addResponse($response): void {

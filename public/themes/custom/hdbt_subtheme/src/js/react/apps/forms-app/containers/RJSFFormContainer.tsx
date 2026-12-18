@@ -22,6 +22,12 @@ import { SubventionTable } from '../components/Fields/SubventionTable';
 import { SumMatchStatus } from '../components/Fields/SumMatchStatus';
 import { TextParagraph } from '../components/Fields/TextParagraph';
 import { FileInput } from '../components/FileInput';
+import {
+  DESCRIPTION_REQUIRED_ERROR,
+  FileRepeater,
+  type FileRepeaterRow,
+  isMissingDescription,
+} from '../components/FileRepeater';
 import { FormActions } from '../components/FormActions/FormActions';
 import { FormSummary } from '../components/FormSummary';
 import {
@@ -43,6 +49,7 @@ import { useDebounceCallback } from '../hooks/useDebounceCallback';
 import { localizeErrors } from '../localizeErrors';
 import {
   getCurrentStepAtom,
+  getDescriptionRequiredFieldsAtom,
   getRequiredFileFieldsAtom,
   getStepsAtom,
   getSubventionFieldsAtom,
@@ -128,6 +135,7 @@ export const RJSFFormContainer = ({
   }, []);
   const subventionFields = useAtomValue(getSubventionFieldsAtom);
   const requiredFileFields = useAtomValue(getRequiredFileFieldsAtom);
+  const descriptionRequiredFields = useAtomValue(getDescriptionRequiredFieldsAtom);
   const sumMatchRules = useAtomValue(getSumMatchRulesAtom);
   const setFormData = useSetAtom(formDataAtom);
   const steps = useAtomValue(getStepsAtom);
@@ -285,7 +293,11 @@ export const RJSFFormContainer = ({
 
     requiredFileFields.forEach((field) => {
       const fileData = field.split('.').reduce((acc: RJSFFormData, curr) => acc?.[curr], formData);
-      const isFulfilled = fileData?.fileName || fileData?.isDeliveredLater || fileData?.isIncludedInOtherFile;
+      const isFulfilled =
+        fileData?.fileName ||
+        fileData?.isDeliveredLater ||
+        fileData?.isIncludedInOtherFile ||
+        (Array.isArray(fileData?.files) && fileData.files.some((file: RJSFFormData) => file?.fileName));
 
       if (!isFulfilled) {
         newErrors.push({
@@ -302,6 +314,30 @@ export const RJSFFormContainer = ({
             | undefined;
           _field?.addError(t('file.required'));
         }
+      }
+    });
+
+    descriptionRequiredFields.forEach((field) => {
+      const fileData = field.split('.').reduce((acc: RJSFFormData, curr) => acc?.[curr], formData);
+      const files: FileRepeaterRow[] = Array.isArray(fileData?.files) ? fileData.files : [];
+
+      if (!files.some(isMissingDescription)) {
+        return;
+      }
+
+      const message = t(DESCRIPTION_REQUIRED_ERROR);
+      newErrors.push({
+        property: `.${field}`,
+        message,
+        schemaPath: `.${field}`,
+        stack: `.${field} ${message}`,
+      });
+
+      if (getStepIndex(field) <= validationCutoff) {
+        const _field = field.split('.').reduce((acc: RJSFFormData, curr) => acc?.[curr], errors) as
+          | { addError: (msg: string) => void }
+          | undefined;
+        _field?.addError(message);
       }
     });
 
@@ -437,6 +473,7 @@ export const RJSFFormContainer = ({
             ...getDefaultRegistry().fields,
             actingYear: ActingYear,
             atvFile: FileInput,
+            atvFileRepeater: FileRepeater,
             grantDuration: GrantDurationRadio,
             subventionTable: SubventionTable,
             computedSum: ComputedSum,
