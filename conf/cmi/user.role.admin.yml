@@ -36,6 +36,7 @@ dependencies:
     - helfi_api_base
     - helfi_tpr
     - helfi_users
+    - jsonapi_extras
     - language
     - linkit
     - locale
@@ -104,6 +105,7 @@ permissions:
   - 'administer grants_industries configuration'
   - 'administer grants_oma_asiointi configuration'
   - 'administer grants_profile configuration'
+  - 'administer json api extra configuration'
   - 'administer languages'
   - 'administer linkit profiles'
   - 'administer media'
