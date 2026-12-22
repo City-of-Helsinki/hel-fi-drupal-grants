@@ -1,6 +1,7 @@
 import type { WidgetProps } from '@rjsf/utils';
-import { render } from '@testing-library/react';
 import { customizeValidator } from '@rjsf/validator-ajv8';
+import { render } from '@testing-library/react';
+import type { JSONSchema7 } from 'json-schema';
 import { describe, expect, it, vi } from 'vitest';
 import { TextInput } from '../../components/Input';
 import { communitySettings } from '../../formConstants';
@@ -10,9 +11,9 @@ import { testResponseData } from '../../testutils/Data';
 import { TestProvider } from '../../testutils/TestProvider';
 
 // The applicant email field as the form actually declares it.
+const applicantEmail = (communitySettings[1] as JSONSchema7).properties?.applicant_email as JSONSchema7;
 const emailSchema = {
-  // biome-ignore lint/suspicious/noExplicitAny: reaching into the settings tuple
-  ...((communitySettings[1] as any).properties.applicant_email.properties.email as Record<string, unknown>),
+  ...(applicantEmail.properties?.email as JSONSchema7),
   title: 'Email address',
 };
 
