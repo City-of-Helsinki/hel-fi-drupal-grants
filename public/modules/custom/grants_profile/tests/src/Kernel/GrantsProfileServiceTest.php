@@ -7,7 +7,7 @@ namespace Drupal\Tests\grants_profile\Kernel;
 use Drupal\grants_profile\GrantsProfileService;
 use Drupal\helfi_atv\AtvDocument;
 use Drupal\helfi_atv\AtvService;
-use Drupal\KernelTests\KernelTestBase;
+use Drupal\Tests\grants_application\Kernel\KernelTestBase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -24,23 +24,6 @@ final class GrantsProfileServiceTest extends KernelTestBase {
    * The business id.
    */
   private const string BUSINESS_ID = '1234567-1';
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = [
-    'diff',
-    'externalauth',
-    'file',
-    'grants_profile',
-    'helfi_api_base',
-    'helfi_atv',
-    'helfi_helsinki_profiili',
-    'helfi_yjdh',
-    'openid_connect',
-    'system',
-    'user',
-  ];
 
   /**
    * Test multiple profile documents, filled is returned.
@@ -179,6 +162,7 @@ final class GrantsProfileServiceTest extends KernelTestBase {
       ));
 
     $this->container->set('helfi_atv.atv_service', $atvService);
+    $this->container->set('grants_profile.service', NULL);
   }
 
   /**
