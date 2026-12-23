@@ -47,4 +47,20 @@ class AutoLogoutExtendController extends AutologoutController {
     return new RedirectResponse($url->toString());
   }
 
+  /**
+   * Get the time remaining before the user is logged out.
+   *
+   * @return \Drupal\Core\Ajax\AjaxResponse
+   *   Returns the remaining time of the session.
+   */
+  public function ajaxGetRemainingTime() {
+    $request = $this->requestStack->getCurrentRequest();
+
+    // Use the activity of the session instead of a single tab.
+    $request->query->remove('uactive');
+    $request->request->remove('uactive');
+
+    return parent::ajaxGetRemainingTime();
+  }
+
 }
