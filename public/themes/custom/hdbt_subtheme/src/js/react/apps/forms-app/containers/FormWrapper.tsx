@@ -3,7 +3,7 @@ import { captureException } from '@sentry/react';
 import { useSetAtom, useStore } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
 import type { JSONSchema7Definition } from 'json-schema';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { SubmitStates } from '../enum/SubmitStates';
 import { useTranslateData } from '../hooks/useTranslateData';
 import {
@@ -13,9 +13,12 @@ import {
   discardStaleSession,
   formDataAtomRef,
   getApplicationNumberAtom,
+  getFormDataAtom,
   getSubmitStatusAtom,
   initializeFormAtom,
   isBeingSubmittedAtom,
+  isReadOnlyAtom,
+  liveFormDataAtom,
   pushNotificationAtom,
 } from '../store';
 import type { ATVFile } from '../types/ATVFile';
@@ -26,6 +29,7 @@ import {
   addApplicantInfoStep,
   findFieldsWithOption,
   getNestedSchemaProperty,
+  isDraft,
   setNestedProperty,
   stripExcludedFields,
 } from '../utils';
@@ -319,6 +323,53 @@ export const FormWrapper = ({
     window.location.href = redirectUrl;
     return true;
   };
+
+  // Save the draft when the autologout dialog opens.
+  useEffect(() => {
+    const autosaveDraft = async (event: Event) => {
+      const dialog = event.target as HTMLElement;
+
+      if (
+        dialog.id !== 'autologout-confirm' ||
+        !isDraft() ||
+        readSubmitStatus() !== SubmitStates.DRAFT ||
+        store.get(isReadOnlyAtom)
+      ) {
+        return;
+      }
+
+      const message = document.createElement('p');
+      message.setAttribute('role', 'status');
+      message.textContent = Drupal.t(
+        'Your application has not been submitted.',
+        {},
+        { context: 'Grants application: Draft' },
+      );
+      dialog.append(message);
+
+      // Skip saving when this tab has no edits.
+      const hasEdits = store.get(liveFormDataAtom) || sessionStorage.getItem(readApplicationNumber());
+      if (!hasEdits) {
+        return;
+      }
+
+      const response = await patchDraft(store.get(liveFormDataAtom) ?? store.get(getFormDataAtom), '?autosave=1');
+      message.textContent = response?.ok
+        ? Drupal.t(
+            'Your application has been saved as a draft, but it has not been submitted.',
+            {},
+            { context: 'Grants application: Draft' },
+          )
+        : Drupal.t(
+            'Your application could not be saved as a draft and it has not been submitted.',
+            {},
+            { context: 'Grants application: Draft' },
+          );
+    };
+
+    window.addEventListener('dialog:aftercreate', autosaveDraft);
+    return () => window.removeEventListener('dialog:aftercreate', autosaveDraft);
+  }, []);
 
   return (
     <RJSFFormContainer
