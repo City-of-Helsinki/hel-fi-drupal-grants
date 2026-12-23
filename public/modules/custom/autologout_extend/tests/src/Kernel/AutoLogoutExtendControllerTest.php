@@ -47,11 +47,11 @@ final class AutoLogoutExtendControllerTest extends KernelTestBase {
    */
   public function testLogoutRedirectHasValidToken(): void {
     $response = AutoLogoutExtendController::create($this->container)->altLogout();
-    $target = parse_url($response->getTargetUrl());
-    parse_str($target['query'] ?? '', $query);
+    $target = Request::create($response->getTargetUrl());
+    $token = $target->query->getString('token');
 
-    $this->assertStringEndsWith('/user/logout', $target['path']);
-    $this->assertTrue($this->container->get('csrf_token')->validate($query['token'] ?? '', 'user/logout'));
+    $this->assertStringEndsWith('/user/logout', $target->getPathInfo());
+    $this->assertTrue($this->container->get('csrf_token')->validate($token, 'user/logout'));
   }
 
   /**
@@ -75,7 +75,7 @@ final class AutoLogoutExtendControllerTest extends KernelTestBase {
     foreach ([
       ['PATCH', '/?autosave=1', TRUE],
       ['PATCH', '/', FALSE],
-      ['GET', '/?autosave=1', FALSE]
+      ['GET', '/?autosave=1', FALSE],
     ] as [$method, $uri, $expected]) {
       $requestStack = new RequestStack();
       $requestStack->push(Request::create($uri, $method));
