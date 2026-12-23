@@ -22,7 +22,9 @@ export const ToastStack = () => {
 
   return currentNotification ? (
     <Notification
-      autoClose
+      autoClose={currentNotification.autoClose ?? true}
+      closeButtonLabelText={Drupal.t('Close', {}, { context: 'grants_handler' })}
+      dismissible={currentNotification.autoClose === false}
       onClose={handleClose}
       label={currentNotification.label}
       position='bottom-right'

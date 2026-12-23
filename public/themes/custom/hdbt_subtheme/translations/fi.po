@@ -620,6 +620,14 @@ msgid "Application could not be submitted."
 msgstr "Hakemusta ei voitu lähettää."
 
 msgctxt "Grants application: Submit"
+msgid "Your session has expired. Reload the page and log in again in this same browser tab to continue filling in the application."
+msgstr "Istuntosi on vanhentunut. Lataa sivu uudelleen ja kirjaudu sisään tässä samassa selaimen välilehdessä, niin voit jatkaa hakemuksen täyttämistä."
+
+msgctxt "Grants application: Submit"
+msgid "Something went wrong. Please try again in a moment."
+msgstr "Jokin meni vikaan. Yritä hetken kuluttua uudelleen."
+
+msgctxt "Grants application: Submit"
 msgid "Submission failed."
 msgstr "Lähettäminen epäonnistui."
 

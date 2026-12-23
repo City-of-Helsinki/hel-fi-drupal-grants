@@ -570,6 +570,14 @@ msgid "Application could not be submitted."
 msgstr "Ansökan kunde inte skickas in."
 
 msgctxt "Grants application: Submit"
+msgid "Your session has expired. Reload the page and log in again in this same browser tab to continue filling in the application."
+msgstr "Din session har gått ut. Ladda om sidan och logga in igen i samma webbläsarflik för att fortsätta fylla i ansökan."
+
+msgctxt "Grants application: Submit"
+msgid "Something went wrong. Please try again in a moment."
+msgstr "Något gick fel. Försök igen om en stund."
+
+msgctxt "Grants application: Submit"
 msgid "Submission failed."
 msgstr "Inskickandet misslyckades."
 

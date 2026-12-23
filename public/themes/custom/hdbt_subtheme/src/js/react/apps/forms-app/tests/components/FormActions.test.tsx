@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { describe, expect, it, vi } from 'vitest';
 import { FormActions } from '../../components/FormActions/FormActions';
@@ -22,7 +22,7 @@ describe('FormActions.tsx tests', () => {
         [formConfigAtom, { submitState: SubmitStates.DRAFT }],
       ]}
     >
-      <FormActions saveDraft={() => Promise.resolve()} validatePartialForm={() => undefined} />
+      <FormActions saveDraft={() => Promise.resolve(true)} validatePartialForm={() => undefined} />
     </TestProvider>,
   );
 
@@ -33,7 +33,7 @@ describe('FormActions.tsx tests', () => {
     expect(screen.getByText('Next')).toBeTruthy();
   });
 
-  const renderActions = () => {
+  const renderActions = (saveDraft = () => Promise.resolve(true)) => {
     const store = createStore();
     store.set(
       formStateAtom,
@@ -57,7 +57,7 @@ describe('FormActions.tsx tests', () => {
 
     render(
       <Provider store={store}>
-        <FormActions saveDraft={() => Promise.resolve()} validatePartialForm={validatePartialForm} />
+        <FormActions saveDraft={saveDraft} validatePartialForm={validatePartialForm} />
       </Provider>,
     );
 
@@ -78,5 +78,16 @@ describe('FormActions.tsx tests', () => {
 
     expect(store.get(getValidationCutoffAtom)).toBe(1);
     expect(store.get(formStateAtom)?.currentStep[0]).toBe(0);
+  });
+
+  it('Allows saving the draft again after a failed save', async () => {
+    const saveDraft = vi.fn(() => Promise.resolve(false));
+    renderActions(saveDraft);
+    const button = screen.getAllByText('Save as draft').at(-1)?.closest('button') as HTMLButtonElement;
+    fireEvent.click(button);
+
+    expect(button.disabled).toBe(true);
+    await waitFor(() => expect(button.disabled).toBe(false));
+    expect(saveDraft).toHaveBeenCalledOnce();
   });
 });
