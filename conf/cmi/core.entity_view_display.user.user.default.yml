@@ -166,6 +166,7 @@ content:
     weight: 10
     region: content
 hidden:
+  created: true
   field_industry: true
   langcode: true
   member_for: true

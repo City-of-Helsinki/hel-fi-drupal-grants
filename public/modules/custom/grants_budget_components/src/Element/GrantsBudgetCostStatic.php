@@ -28,8 +28,6 @@ class GrantsBudgetCostStatic extends GrantsBudgetStaticBase {
     return parent::getInfo() + ['#theme' => 'webform_grants_budget_cost_static'];
   }
 
-  // @codingStandardsIgnoreStart
-
   /**
    * {@inheritdoc}
    */
@@ -49,8 +47,6 @@ class GrantsBudgetCostStatic extends GrantsBudgetStaticBase {
 
     return $element;
   }
-
-  // @codingStandardsIgnoreEnd
 
   /**
    * {@inheritdoc}

@@ -47,6 +47,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\RequestStack;
+use function Sentry\captureException;
 
 /**
  * Main handler for Grants forms.
@@ -1001,7 +1002,7 @@ final class GrantsHandler extends WebformHandlerBase {
     if (!$this->submitType) {
       $triggeringElement = $form_state->getTriggeringElement();
       if (isset($triggeringElement['#submit']) && is_string($triggeringElement['#submit'][0])) {
-        $this->submitType = match($triggeringElement['#submit'][0]) {
+        $this->submitType = match ($triggeringElement['#submit'][0]) {
           '::submit' => ApplicationSubmitType::SUBMIT,
           '::submitForm' => ApplicationSubmitType::SUBMIT_DRAFT,
           // Other options can be ::next, ::previous, etc.
@@ -1620,7 +1621,7 @@ submit the application only after you have provided all the necessary informatio
           )
         );
 
-      \Sentry\captureException($e);
+      captureException($e);
     }
   }
 

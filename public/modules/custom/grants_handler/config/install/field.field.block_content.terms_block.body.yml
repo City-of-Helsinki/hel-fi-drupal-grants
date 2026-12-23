@@ -6,7 +6,7 @@ dependencies:
     - block_content.type.terms_block
     - field.storage.block_content.body
   module:
-    - text
+    - text_with_summary
 third_party_settings: {}
 id: block_content.terms_block.body
 field_name: body

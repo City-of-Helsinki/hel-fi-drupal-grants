@@ -783,3 +783,19 @@ msgstr "Lomaketta ei löytynyt."
 
 msgid "The application ran into an unrecoverable error. Please refresh the page to continue."
 msgstr "Lomakkeessa tapahtui odottamaton virhe. Päivitä sivu jatkaaksesi."
+
+msgctxt "Grants application"
+msgid "Attachment @number"
+msgstr "Liite @number"
+
+msgctxt "Grants application"
+msgid "Add new attachment"
+msgstr "Lisää uusi liite"
+
+msgctxt "Grants application"
+msgid "Remove attachment"
+msgstr "Poista liite"
+
+msgctxt "Grants application"
+msgid "You can add up to @count attachments."
+msgstr "Voit lisätä enintään @count liitettä."

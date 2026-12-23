@@ -3,6 +3,7 @@
 namespace Drupal\grants_budget_components\Element;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\grants_handler\Helpers;
 
 /**
  * Provides a 'grants_budget_income_static'.
@@ -70,11 +71,11 @@ class GrantsBudgetIncomeStatic extends GrantsBudgetStaticBase {
    */
   public static function getCompensationValue(&$element, FormStateInterface $form_state, &$complete_form) {
 
-    $subventions = $form_state->getValue('subventions');
+    $subventions = Helpers::getMultipleElementRows($form_state->getValue('subventions'));
 
     $total = 0;
-    foreach ($subventions as $key => $subvention) {
-      if ($key === 'items' || !isset($subvention['amount'])) {
+    foreach ($subventions as $subvention) {
+      if (!is_array($subvention) || !isset($subvention['amount'])) {
         continue;
       }
 

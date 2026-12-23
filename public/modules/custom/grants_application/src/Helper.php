@@ -14,7 +14,7 @@ class Helper {
    *   Environment name.
    */
   public static function getAppEnv(): string {
-    return match(getenv('APP_ENV')) {
+    return match (getenv('APP_ENV')) {
       'development' => 'DEV',
       'testing' => 'TEST',
       'staging' => 'STAGE',

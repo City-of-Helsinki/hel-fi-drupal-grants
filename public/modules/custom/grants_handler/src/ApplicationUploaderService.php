@@ -25,6 +25,7 @@ use Drupal\helfi_helsinki_profiili\HelsinkiProfiiliUserData;
 use Drupal\webform\WebformSubmissionInterface;
 use GuzzleHttp\Client as HttpClient;
 use Ramsey\Uuid\Uuid;
+use function Sentry\captureException;
 
 /**
  * Class to handle application uploads.
@@ -311,7 +312,7 @@ final class ApplicationUploaderService {
         ['context' => 'grants_handler']),
       );
       $this->logger->error('Error saving application: %msg', ['%msg' => $e->getMessage()]);
-      \Sentry\captureException($e);
+      captureException($e);
 
       return FALSE;
     }

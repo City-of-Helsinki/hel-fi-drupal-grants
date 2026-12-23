@@ -15,7 +15,7 @@ function grants_profile_install($is_syncing): void {
     return;
   }
 
-  /** @var Drupal\helfi_platform_config\Helper\BlockInstaller $block_installer */
+  /** @var \Drupal\helfi_platform_config\Helper\BlockInstaller $block_installer */
   $block_installer = Drupal::service('helfi_platform_config.helper.block_installer');
 
   /** @var \Drupal\Core\Extension\ThemeHandlerInterface $theme_handler */

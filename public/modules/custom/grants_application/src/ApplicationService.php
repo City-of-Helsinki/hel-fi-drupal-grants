@@ -209,7 +209,35 @@ class ApplicationService {
     if (isset($form_data['attachments_step']['attachments_section'])) {
       unset($form_data['attachments_step']['attachments_section']);
     }
-    return $form_data;
+    return $this->removeUploadedFiles($form_data);
+  }
+
+  /**
+   * Recursively remove uploaded file values from form data.
+   *
+   * @param array<mixed> $data
+   *   The form data, or a part of it.
+   *
+   * @return array<mixed>
+   *   The data without uploaded files.
+   */
+  private function removeUploadedFiles(array $data): array {
+    $isList = array_is_list($data);
+
+    foreach ($data as $key => $value) {
+      if (!is_array($value)) {
+        continue;
+      }
+
+      if (!empty($value['integrationID'])) {
+        unset($data[$key]);
+        continue;
+      }
+
+      $data[$key] = $this->removeUploadedFiles($value);
+    }
+
+    return $isList ? array_values($data) : $data;
   }
 
   /**
