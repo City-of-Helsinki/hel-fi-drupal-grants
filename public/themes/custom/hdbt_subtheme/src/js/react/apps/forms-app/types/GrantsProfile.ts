@@ -1,5 +1,10 @@
-// biome-ignore-all lint/suspicious/noExplicitAny: @todo UHF-12501
-export type Official = any;
+export type Official = {
+  email: string;
+  name: string;
+  official_id: string;
+  phone: string;
+  role: number | string;
+};
 
 export type GrantsProfile = {
   // Community fields

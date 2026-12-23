@@ -1,4 +1,4 @@
-import type { RJSFSchema, UiSchema, WidgetProps } from '@rjsf/utils';
+import type { UiSchema, WidgetProps } from '@rjsf/utils';
 import {
   Checkbox,
   DateInput,
@@ -18,10 +18,9 @@ import { defaultCheckboxStyle } from '@/react/common/constants/checkboxStyle';
 import { defaultDatePickerStyle } from '@/react/common/constants/datePickerStyle';
 import { defaultRadioButtonStyle } from '@/react/common/constants/radioButtonStyle';
 import { defaultMultiSelectTheme, defaultSelectTheme } from '@/react/common/constants/selectTheme';
-import { getCurrentLanguage } from '@/react/common/helpers/GetCurrentLanguage';
 import { formatHDSDate, formatHTMLDate } from '@/react/common/helpers/dateUtils';
+import { getCurrentLanguage } from '@/react/common/helpers/GetCurrentLanguage';
 import { htmlToReact } from '@/react/common/helpers/htmlToReact';
-import { InfoField } from './ApplicantInfo';
 import {
   getAccountsAtom,
   getAddressesAtom,
@@ -39,6 +38,7 @@ import {
   sanitizeNumericInput,
   sortSelectOptions,
 } from '../utils';
+import { InfoField } from './ApplicantInfo';
 
 export const PreviewInput = ({
   value,
@@ -47,8 +47,7 @@ export const PreviewInput = ({
 }: {
   value?: string | string[];
   label?: string;
-  // biome-ignore lint/suspicious/noExplicitAny: This is the type that RJSF uses
-  uiSchema: UiSchema<any, RJSFSchema, any> | undefined;
+  uiSchema: UiSchema | undefined;
 }) => (
   <>
     {!uiSchema?.['ui:options']?.hideNameFromPrint && (uiSchema?.['ui:options']?.printableName || label) && (
