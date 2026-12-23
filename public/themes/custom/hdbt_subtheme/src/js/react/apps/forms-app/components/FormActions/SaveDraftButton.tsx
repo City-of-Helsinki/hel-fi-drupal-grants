@@ -2,12 +2,16 @@ import { Button, IconDownloadCloud } from 'hds-react';
 import { useState } from 'react';
 import { secondaryButtonTheme } from '@/react/common/constants/buttonTheme';
 
-export const SaveDraftButton = ({ saveDraft }: { saveDraft: () => void }) => {
+export const SaveDraftButton = ({ saveDraft }: { saveDraft: () => Promise<boolean> }) => {
   const [submitting, setSubmitting] = useState(false);
 
   const onClick = async () => {
     setSubmitting(true);
-    saveDraft();
+
+    // Allow a new attempt after a failed save.
+    if (!(await saveDraft())) {
+      setSubmitting(false);
+    }
   };
 
   return (
