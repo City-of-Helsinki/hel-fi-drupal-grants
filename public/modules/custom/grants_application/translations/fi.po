@@ -44,7 +44,7 @@ msgid "Application closes"
 msgstr "Hakemus sulkeutuu"
 
 msgid "Application acting years"
-msgstr "Hakemuksen voimassaolovuodet"
+msgstr "Aseta haettava vuosi tai vuodet"
 
 msgid "Application continuous"
 msgstr "Jatkuva hakemus"
