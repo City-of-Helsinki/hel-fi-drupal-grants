@@ -47,7 +47,7 @@ msgid "Application acting years"
 msgstr "Aseta haettava vuosi tai vuodet"
 
 msgid "Application continuous"
-msgstr "Jatkuva hakemus"
+msgstr "Jatkuva haku"
 
 msgid "Disable copying"
 msgstr "Poista hakemuksen kopiointi käytöstä"
