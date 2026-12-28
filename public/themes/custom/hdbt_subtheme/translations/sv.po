@@ -466,6 +466,18 @@ msgid "Application saved as draft."
 msgstr "Ansökan sparad som oavslutad."
 
 msgctxt "Grants application: Draft"
+msgid "Your application has not been submitted."
+msgstr "Din ansökan har inte skickats in."
+
+msgctxt "Grants application: Draft"
+msgid "Your application has been saved as a draft, but it has not been submitted."
+msgstr "Din ansökan har sparats som utkast, men den har inte skickats in."
+
+msgctxt "Grants application: Draft"
+msgid "Your application could not be saved as a draft and it has not been submitted."
+msgstr "Din ansökan kunde inte sparas som utkast och den har inte skickats in."
+
+msgctxt "Grants application: Draft"
 msgid "Application could not be saved as draft."
 msgstr "Ansökan kunde inte sparas som oavslutad."
 
@@ -568,6 +580,14 @@ msgstr "Redo"
 msgctxt "Grants application: Submit"
 msgid "Application could not be submitted."
 msgstr "Ansökan kunde inte skickas in."
+
+msgctxt "Grants application: Submit"
+msgid "Your session has expired. Reload the page and log in again in this same browser tab to continue filling in the application."
+msgstr "Din session har gått ut. Ladda om sidan och logga in igen i samma webbläsarflik för att fortsätta fylla i ansökan."
+
+msgctxt "Grants application: Submit"
+msgid "Something went wrong. Please try again in a moment."
+msgstr "Något gick fel. Försök igen om en stund."
 
 msgctxt "Grants application: Submit"
 msgid "Submission failed."

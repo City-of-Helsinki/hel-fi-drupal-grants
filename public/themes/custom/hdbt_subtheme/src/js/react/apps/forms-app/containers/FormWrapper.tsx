@@ -1,8 +1,9 @@
 import type { RJSFSchema } from '@rjsf/utils';
+import { captureException } from '@sentry/react';
 import { useSetAtom, useStore } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
 import type { JSONSchema7Definition } from 'json-schema';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { SubmitStates } from '../enum/SubmitStates';
 import { useTranslateData } from '../hooks/useTranslateData';
 import {
@@ -12,9 +13,12 @@ import {
   discardStaleSession,
   formDataAtomRef,
   getApplicationNumberAtom,
+  getFormDataAtom,
   getSubmitStatusAtom,
   initializeFormAtom,
   isBeingSubmittedAtom,
+  isReadOnlyAtom,
+  liveFormDataAtom,
   pushNotificationAtom,
 } from '../store';
 import type { ATVFile } from '../types/ATVFile';
@@ -25,6 +29,7 @@ import {
   addApplicantInfoStep,
   findFieldsWithOption,
   getNestedSchemaProperty,
+  isDraft,
   setNestedProperty,
   stripExcludedFields,
 } from '../utils';
@@ -198,12 +203,38 @@ export const FormWrapper = ({
 
   const { currentLanguage } = drupalSettings.path;
 
-  const handleResponseError = async (response: Response, actionType: 'submit' | 'draft'): Promise<void> => {
-    const json = await response.json();
-    const { error } = json;
+  // Log a request that did not go through.
+  const handleRequestError = (error: unknown): null => {
+    captureException(error);
+    return null;
+  };
 
-    if (!error) {
-      throw new Error('Unexpected backend error while submitting.');
+  /**
+   * Show an error notification for a failed request.
+   *
+   * @param {Response|null} response - The failed response, null if the request did not go through
+   * @param {string} actionType - The action that failed
+   */
+  const handleResponseError = async (response: Response | null, actionType: 'submit' | 'draft'): Promise<void> => {
+    const json = await response?.json().catch(() => null);
+    let error = json?.error;
+
+    if (!error && response) {
+      captureException(new Error('Unexpected backend error while submitting.'));
+    }
+
+    if (!error && response?.status === 403) {
+      error = Drupal.t(
+        'Your session has expired. Reload the page and log in again in this same browser tab to continue filling in the application.',
+        {},
+        { context: 'Grants application: Submit' },
+      );
+    } else if (!error) {
+      error = Drupal.t(
+        'Something went wrong. Please try again in a moment.',
+        {},
+        { context: 'Grants application: Submit' },
+      );
     }
 
     const label =
@@ -211,8 +242,14 @@ export const FormWrapper = ({
         ? Drupal.t('Application could not be submitted.', {}, { context: 'Grants application: Submit' })
         : Drupal.t('Application could not be saved as draft.', {}, { context: 'Grants application: Draft' });
 
-    pushNotification({ children: <div>{Array.isArray(error) ? error.join('\n') : error}</div>, label, type: 'error' });
+    pushNotification({
+      autoClose: false,
+      children: <div>{Array.isArray(error) ? error.join('\n') : error}</div>,
+      label,
+      type: 'error',
+    });
   };
+
   const submitData = async (submittedData: RJSFFormData): Promise<void> => {
     setIsSubmitting(true);
 
@@ -233,9 +270,9 @@ export const FormWrapper = ({
         method:
           readSubmitStatus() === SubmitStates.DRAFT || readSubmitStatus() === SubmitStates.SUBMITTED ? 'POST' : 'PATCH',
       },
-    );
+    ).catch(handleRequestError);
 
-    if (!response.ok) {
+    if (!response?.ok) {
       await handleResponseError(response, 'submit');
       setIsSubmitting(false);
       return;
@@ -257,10 +294,11 @@ export const FormWrapper = ({
     setAvus2Data({ attachmentsInfo, statusUpdates, events, messages });
   }
 
-  const saveDraft = async (submittedData: RJSFFormData) => {
+  const patchDraft = (submittedData: RJSFFormData, query = ''): Promise<Response | null> => {
     const cleanedData = stripExcludedFields(submittedData, excludedFields);
+    const url = `/${currentLanguage}/applications/${formIdentifier}/${readApplicationNumber()}${query}`;
 
-    const response = await fetch(`/${currentLanguage}/applications/${formIdentifier}/${readApplicationNumber()}`, {
+    return fetch(url, {
       body: JSON.stringify({
         application_number: readApplicationNumber() || '',
         application_type_id: applicationTypeId,
@@ -270,16 +308,68 @@ export const FormWrapper = ({
       }),
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
       method: 'PATCH',
-    });
+    }).catch(handleRequestError);
+  };
 
-    if (!response.ok) {
+  const saveDraft = async (submittedData: RJSFFormData): Promise<boolean> => {
+    const response = await patchDraft(submittedData);
+
+    if (!response?.ok) {
       await handleResponseError(response, 'draft');
-      return;
+      return false;
     }
 
     const redirectUrl = drupalSettings.grants_react_form.list_view_path;
     window.location.href = redirectUrl;
+    return true;
   };
+
+  // Save the draft when the autologout dialog opens.
+  useEffect(() => {
+    const autosaveDraft = async (event: Event) => {
+      const dialog = event.target as HTMLElement;
+
+      if (
+        dialog.id !== 'autologout-confirm' ||
+        !isDraft() ||
+        readSubmitStatus() !== SubmitStates.DRAFT ||
+        store.get(isReadOnlyAtom)
+      ) {
+        return;
+      }
+
+      const message = document.createElement('p');
+      message.setAttribute('role', 'status');
+      message.textContent = Drupal.t(
+        'Your application has not been submitted.',
+        {},
+        { context: 'Grants application: Draft' },
+      );
+      dialog.append(message);
+
+      // Skip saving when this tab has no edits.
+      const hasEdits = store.get(liveFormDataAtom) || sessionStorage.getItem(readApplicationNumber());
+      if (!hasEdits) {
+        return;
+      }
+
+      const response = await patchDraft(store.get(liveFormDataAtom) ?? store.get(getFormDataAtom), '?autosave=1');
+      message.textContent = response?.ok
+        ? Drupal.t(
+            'Your application has been saved as a draft, but it has not been submitted.',
+            {},
+            { context: 'Grants application: Draft' },
+          )
+        : Drupal.t(
+            'Your application could not be saved as a draft and it has not been submitted.',
+            {},
+            { context: 'Grants application: Draft' },
+          );
+    };
+
+    window.addEventListener('dialog:aftercreate', autosaveDraft);
+    return () => window.removeEventListener('dialog:aftercreate', autosaveDraft);
+  }, []);
 
   return (
     <RJSFFormContainer

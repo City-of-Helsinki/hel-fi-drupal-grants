@@ -393,6 +393,7 @@ export const setApplicationNumberAtom = atom(null, (_get, _set, applicationNumbe
   _set(formConfigAtom, () => ({ ...formConfig, applicationNumber }));
 });
 export type SystemNotification = {
+  autoClose?: boolean;
   children: string | ReactNode;
   label: string | ReactNode;
   type: 'info' | 'error' | 'alert' | 'success';

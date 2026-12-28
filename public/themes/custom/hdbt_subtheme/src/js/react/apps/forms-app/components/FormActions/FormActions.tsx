@@ -20,7 +20,7 @@ export const FormActions = ({
   saveDraft,
   validatePartialForm,
 }: {
-  saveDraft: () => Promise<void>;
+  saveDraft: () => Promise<boolean>;
   validatePartialForm: () => ValidationData<RJSFFormData> | undefined;
 }) => {
   const readOnly = useAtomValue(isReadOnlyAtom);

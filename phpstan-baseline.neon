@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Method Drupal\\autologout_extend\\Controller\\AutoLogoutExtendController\:\:altLogout\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: public/modules/custom/autologout_extend/src/Controller/AutoLogoutExtendController.php
-
-		-
 			message: '#^Method Drupal\\autologout_extend\\Routing\\RouteSubscriber\:\:alterRoutes\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1

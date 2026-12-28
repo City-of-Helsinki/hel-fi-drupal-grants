@@ -496,6 +496,11 @@ final class DraftApplication extends HelfiResourceBase {
       return new JsonResponse([['error' => $this->t('Unable to save the draft. Please try again in a moment')]], 500);
     }
 
+    // Keep the application locked during an automatic save.
+    if ($request->query->getBoolean('autosave')) {
+      return new JsonResponse($sideDocument->toArray(), 200);
+    }
+
     $this->showSavedMessage($application_number);
 
     // @todo Move ApplicationSubmitEvent and ApplicationSubmitType to

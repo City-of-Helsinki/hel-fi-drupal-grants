@@ -122,7 +122,7 @@ export const RJSFFormContainer = ({
   uiSchema,
 }: {
   formDataAtom: FormDataAtom;
-  saveDraft: (data: RJSFFormData) => Promise<void>;
+  saveDraft: (data: RJSFFormData) => Promise<boolean>;
   schema: RJSFSchema;
   submitData: (data: RJSFFormData) => void;
   uiSchema: UiSchema;

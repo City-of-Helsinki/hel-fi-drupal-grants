@@ -20,6 +20,11 @@ class RouteSubscriber extends RouteSubscriberBase {
     if ($route = $collection->get('autologout.alt_logout')) {
       $route->setDefault('_controller', '\Drupal\autologout_extend\Controller\AutoLogoutExtendController::altLogout');
     }
+
+    // Reroute the autologout.ajax_get_time_left.
+    if ($route = $collection->get('autologout.ajax_get_time_left')) {
+      $route->setDefault('_controller', '\Drupal\autologout_extend\Controller\AutoLogoutExtendController::ajaxGetRemainingTime');
+    }
   }
 
 }
