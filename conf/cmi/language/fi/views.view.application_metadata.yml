@@ -33,7 +33,7 @@ display:
           expose:
             label: "Hakemuksen ID"
         status_1:
-          exposed:
+          expose:
             label: "Julkaistu"
       exposed_form:
         options:
