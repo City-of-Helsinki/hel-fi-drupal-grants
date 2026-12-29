@@ -3,7 +3,7 @@
 {% if updated_terms %}
   {% set notification_message = [
     notification_message,
-    'The grant terms have been updated on @date.'|t({ '@date': updated_terms|format_date('date') }, {'context': 'grants_handler'}),
+    'The grant terms have been updated.'
   ] | join(' ') %}
 {% endif %}
 
