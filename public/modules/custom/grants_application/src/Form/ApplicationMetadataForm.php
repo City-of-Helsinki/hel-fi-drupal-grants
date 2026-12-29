@@ -49,7 +49,6 @@ final class ApplicationMetadataForm extends ContentEntityForm {
    */
   public function buildForm(array $form, FormStateInterface $form_state) {
     $form = parent::buildForm($form, $form_state);
-    $form['label']['widget'][0]['value']['#description'] = $this->t('Application label will be auto-filled on submit based on Application type.');
 
     $application_types = $this->formSettingsService->getFormConfig('form_types');
 
