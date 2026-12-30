@@ -177,7 +177,6 @@ final class ApplicationMetadata extends ContentEntityBase implements Revisionabl
       new TranslatableMarkup('Application acting years'),
       ['allowed_values_function' => 'grants_application_application_acting_years_allowed_values'],
       FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED,
-      FALSE,
     );
 
     $fields['application_continuous'] = BaseFieldDefinition::create('boolean')
