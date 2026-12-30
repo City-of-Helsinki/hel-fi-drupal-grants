@@ -11,30 +11,30 @@ display:
         application_type_id_1:
           label: 'Hakemuksen ID'
         application_subvention_type_value:
-          label: 'Avustulajit'
+          label: Avustulajit
         application_industry:
-          label: 'Toimiala'
+          label: Toimiala
         name:
-          label: "Kirjoittaja"
+          label: Kirjoittaja
         status:
-          label: "Julkaistu"
+          label: Julkaistu
         changed:
-          label: "Päivitetty"
+          label: Päivitetty
         operations_1:
-          label: 'Toiminnot'
+          label: Toiminnot
       filters:
         label:
           expose:
-            label: "Hakemuksen nimi"
+            label: 'Hakemuksen nimi'
         application_type:
           expose:
-            label: "Hakemuksen tyyppi"
+            label: 'Hakemuksen tyyppi'
         application_type_id:
           expose:
-            label: "Hakemuksen ID"
+            label: 'Hakemuksen ID'
         status_1:
           expose:
-            label: "Julkaistu"
+            label: Julkaistu
       exposed_form:
         options:
-          submit_button: "Suodata"
+          submit_button: Suodata
