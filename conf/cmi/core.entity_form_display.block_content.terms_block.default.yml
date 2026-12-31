@@ -7,7 +7,7 @@ dependencies:
     - field.field.block_content.terms_block.body
     - field.field.block_content.terms_block.field_link_title
   module:
-    - text
+    - text_with_summary
 id: block_content.terms_block.default
 targetEntityType: block_content
 bundle: terms_block

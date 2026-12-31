@@ -44,10 +44,10 @@ msgid "Application closes"
 msgstr "Hakemus sulkeutuu"
 
 msgid "Application acting years"
-msgstr "Hakemuksen voimassaolovuodet"
+msgstr "Aseta haettava vuosi tai vuodet"
 
 msgid "Application continuous"
-msgstr "Jatkuva hakemus"
+msgstr "Jatkuva haku"
 
 msgid "Disable copying"
 msgstr "Poista hakemuksen kopiointi käytöstä"
@@ -186,3 +186,12 @@ msgstr "Hakemusta ei voi enää muokata"
 
 msgid "You are not allowed to add attachments to this application any more."
 msgstr "Hakemukseen ei voi enää lisätä liitteitä."
+
+msgid "Form identifier"
+msgstr "Hakemuksen tunniste"
+
+msgid "Add @entity"
+msgstr "Lisää @entity"
+
+msgid "Application metadata item"
+msgstr "Hakemuksen asetus"

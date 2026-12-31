@@ -1,14 +1,37 @@
-// biome-ignore-all lint/suspicious/noExplicitAny: @todo UHF-12501
 import type { RJSFSchema, UiSchema } from '@rjsf/utils';
 import { useTranslation } from 'react-i18next';
 
 /**
+ * Schema node handled by the translation walker.
+ *
+ * Only the keys the walker reads are listed. Nested nodes may also be plain
+ * strings, which are translated as is.
+ */
+type SchemaElement = {
+  additionalItems?: SchemaNode;
+  allOf?: SchemaNode[];
+  default?: unknown;
+  definitions?: Record<string, SchemaNode>;
+  description?: string;
+  enum?: unknown[];
+  if?: SchemaNode;
+  items?: SchemaNode | SchemaNode[];
+  options?: Array<{ label: string; [key: string]: unknown }>;
+  properties?: Record<string, SchemaNode>;
+  then?: SchemaNode;
+  title?: string;
+  [key: string]: unknown;
+};
+
+type SchemaNode = SchemaElement | string;
+
+/**
  * Check if value should be translated.
  *
- * @param {string} value - value to check
+ * @param {unknown} value - value to check
  * @return {boolean} - result
  */
-const isTranslatableString = (value: string) => typeof value === 'string' && value.includes('.');
+const isTranslatableString = (value: unknown): value is string => typeof value === 'string' && value.includes('.');
 
 /**
  * Translates given data using the provided schema and uiSchema.
@@ -18,62 +41,65 @@ const isTranslatableString = (value: string) => typeof value === 'string' && val
  * @param {object} data - An object that contains the schema and uiSchema to be translated.
  * @return {object} An object with the same structure as the input data, but with the translated values.
  */
-export const useTranslateData = (data: any) => {
+export const useTranslateData = <T extends { schema: RJSFSchema; ui_schema: UiSchema }>(data: T) => {
   const { t } = useTranslation();
   const { schema, ui_schema } = data;
 
-  const translateSchemaElement = (element: any): any => {
-    const result: any = { ...element };
-    ['description', 'title', 'default'].forEach((key: string) => {
-      if (element[key] && isTranslatableString(element[key])) {
-        result[key] = t(element[key]);
+  const translateSchemaElement = (element: SchemaElement): SchemaElement => {
+    const result: SchemaElement = { ...element };
+    (['description', 'title', 'default'] as const).forEach((key) => {
+      const value = element[key];
+      if (value && isTranslatableString(value)) {
+        result[key] = t(value);
       }
     });
 
     return result;
   };
 
-  const iterateSchema = (element: any): any => {
+  const iterateSchema = (element: SchemaNode): SchemaNode => {
     if (typeof element === 'string') {
       return t(element);
     }
 
-    const translations: RJSFSchema = translateSchemaElement(element);
-    const result: RJSFSchema = { ...element, ...translations };
+    const translations = translateSchemaElement(element);
+    const result: SchemaElement = { ...element, ...translations };
 
-    ['properties', 'definitions'].forEach((key: string) => {
-      if (element?.[key]) {
-        const keyResult: RJSFSchema = {};
-        Object.entries(element[key]).forEach(([subKey, value]) => {
+    (['properties', 'definitions'] as const).forEach((key) => {
+      const children = element?.[key];
+      if (children) {
+        const keyResult: Record<string, SchemaNode> = {};
+        Object.entries(children).forEach(([subKey, value]) => {
           keyResult[subKey] = iterateSchema(value);
         });
         result[key] = keyResult;
       }
     });
 
-    ['if', 'then', 'additionalItems'].forEach((key: string) => {
-      if (element?.[key]) {
-        result[key] = iterateSchema(element[key]);
+    (['if', 'then', 'additionalItems'] as const).forEach((key) => {
+      const child = element?.[key];
+      if (child) {
+        result[key] = iterateSchema(child);
       }
     });
 
     if (element?.items && Array.isArray(element.items)) {
-      result.items = element.items.map((item: RJSFSchema) => iterateSchema(item));
+      result.items = element.items.map((item) => iterateSchema(item));
     }
 
     if (element?.enum && Array.isArray(element.enum)) {
-      result.enum = element.enum.map((item: string) => (isTranslatableString(item) ? t(item) : item));
+      result.enum = element.enum.map((item) => (isTranslatableString(item) ? t(item) : item));
     }
 
     if (element?.options && Array.isArray(element.options)) {
-      result.options = element.options.map(({ label, ...rest }: { label: string; [key: string]: any }) => ({
+      result.options = element.options.map(({ label, ...rest }) => ({
         ...rest,
         label: t(label),
       }));
     }
 
     if (element.allOf && Array.isArray(element.allOf)) {
-      result.allOf = element.allOf.map((item: RJSFSchema) => iterateSchema(item));
+      result.allOf = element.allOf.map((item) => iterateSchema(item));
     }
 
     return result;
@@ -122,5 +148,9 @@ export const useTranslateData = (data: any) => {
     return result;
   };
 
-  return { ...data, schema: iterateSchema(schema), ui_schema: iterateUiSchema(ui_schema) };
+  return {
+    ...data,
+    schema: iterateSchema(schema as SchemaElement) as RJSFSchema,
+    ui_schema: iterateUiSchema(ui_schema),
+  };
 };

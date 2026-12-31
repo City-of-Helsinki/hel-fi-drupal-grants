@@ -262,4 +262,63 @@ final class ApplicationServiceTest extends KernelTestBase implements ServiceModi
     $this->assertSame('Muu', $content['purpose_section']['purpose']);
   }
 
+  /**
+   * Test that uploaded files are removed when copying.
+   */
+  public function testCreateCopyRemovesUploadedFiles(): void {
+    $file = [
+      'fileName' => 'rent.pdf',
+      'fileType' => 6,
+      'integrationID' => 'https://atv.example.com/v1/documents/abc/attachments/1/',
+      'isDeliveredLater' => FALSE,
+      'isIncludedInOtherFile' => FALSE,
+    ];
+    $originalSideDocument = AtvDocument::create([
+      'content' => [
+        'audit_step' => [
+          'audit_section' => [
+            'selected_for_audit' => 'yes',
+            'participant_proof' => $file,
+            'rent_attachments' => [
+              'files' => [
+                $file + ['description' => 'Vuokrasopimus'],
+                ['description' => 'No file yet'],
+                $file,
+              ],
+            ],
+          ],
+        ],
+        'attachments_step' => [
+          'attachments_section' => [
+            'budget' => ['budget_file' => $file],
+          ],
+          'additional_information_section' => ['additional_information' => 'Text'],
+        ],
+      ],
+    ]);
+    /** @var \PHPUnit\Framework\MockObject\MockObject $atvService */
+    $atvService = $this->container->get(HelfiAtvService::class);
+    $atvService->method('getDocumentById')->willReturn($originalSideDocument);
+
+    $this->container->get(ApplicationService::class)
+      ->createCopy('liikunta_suunnistuskartta_avustu', $this->applicationNumber);
+
+    $content = $this->copiedSideDocument->getContent();
+    $this->assertSame(
+      [
+        'selected_for_audit' => 'yes',
+        'rent_attachments' => [
+          'files' => [
+            ['description' => 'No file yet'],
+          ],
+        ],
+      ],
+      $content['audit_step']['audit_section'],
+    );
+    $this->assertSame(
+      ['additional_information_section' => ['additional_information' => 'Text']],
+      $content['attachments_step'],
+    );
+  }
+
 }

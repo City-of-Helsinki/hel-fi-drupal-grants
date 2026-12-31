@@ -47,3 +47,15 @@ msgstr "Ei"
 msgctxt "grants_admin_applications"
 msgid "* Please note that older applications might not have avus2 message received status available."
 msgstr "* Huomaa että vanhoissa hakemuksissa ei vältämättä ole saatavilla tietoa Avus2 viestin vastaanoton statuksesta."
+
+msgid "ATV Documents"
+msgstr "ATV-dokumentit"
+
+msgid "Resend Applications / Messages"
+msgstr "Uudelleenlähetä hakemus tai viesti"
+
+msgid "Delete testing applications"
+msgstr "Poista testihakemukset"
+
+msgid "Delete testing applications by transaction ID"
+msgstr "Poista testihakemukset hakemusnumerolla"

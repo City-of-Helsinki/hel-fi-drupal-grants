@@ -30,8 +30,6 @@ class GrantsBudgetOtherCost extends WebformCompositeBase {
     return parent::getInfo() + ['#theme' => 'webform_grants_budget'];
   }
 
-  // @codingStandardsIgnoreStart
-
   /**
    * Process default values and values from submitted data.
    *
@@ -63,8 +61,6 @@ class GrantsBudgetOtherCost extends WebformCompositeBase {
 
     return $element;
   }
-
-  // @codingStandardsIgnoreEnd
 
   /**
    * {@inheritdoc}

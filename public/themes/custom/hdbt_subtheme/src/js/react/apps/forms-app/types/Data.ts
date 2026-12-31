@@ -51,6 +51,7 @@ export type FormConfig = {
     handlers?: Array<string[]>;
     statusUpdates?: string[];
   };
+  descriptionRequiredFields?: string[];
   requiredFileFields: string[];
   sumMatchRules: SumMatchRule[];
   translations: {

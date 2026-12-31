@@ -8,4 +8,4 @@ dependencies:
   - openid_connect
 
 'interface translation project': helfi_helsinki_profiili
-'interface translation server pattern': modules/contrib/helfi_helsinki_profiili/translations/%language.po
+'interface translation server pattern': modules/custom/helfi_helsinki_profiili/translations/%language.po

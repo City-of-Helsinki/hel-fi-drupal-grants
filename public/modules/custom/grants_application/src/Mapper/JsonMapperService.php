@@ -209,6 +209,10 @@ class JsonMapperService {
       throw $e;
     }
 
+    if (!$bankConfirmationFileArray) {
+      throw new \Exception('Bank confirmation file not found');
+    }
+
     return $bankConfirmationFileArray;
   }
 

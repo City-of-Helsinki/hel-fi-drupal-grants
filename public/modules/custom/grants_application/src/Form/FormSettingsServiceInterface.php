@@ -49,7 +49,7 @@ interface FormSettingsServiceInterface extends ContainerFactoryPluginInterface {
    * @param string $form_identifier
    *   The form identifier.
    *
-   * @return FormSettings
+   * @return \Drupal\grants_application\Form\FormSettings
    *   The form settings
    */
   public function getFormSettingsByFormIdentifier(string $form_identifier): FormSettings;

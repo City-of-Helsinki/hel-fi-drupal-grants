@@ -449,6 +449,38 @@ final class JsonMapperTest extends UnitTestCase {
   }
 
   /**
+   * Tests the file repeater field with the real ID47 multiple_files mapping.
+   *
+   * Every uploaded file is sent with its own description. A file without a
+   * description gets the default description from the mapping, and rows
+   * without a file are not sent.
+   */
+  public function testFileRepeaterMapping(): void {
+    $mapping = array_filter(
+      $this->getRealMapping('ID47', 'kuva_toiminta'),
+      fn(array $definition) => ($definition['mapping_type'] ?? NULL) === 'multiple_files',
+    );
+    $dataSources = $this->getAllDatasources('fileRepeaterFieldForm.json');
+
+    $mapper = new JsonMapper();
+    $mapper->setMappings($mapping);
+    $attachments = $mapper->mapFiles($dataSources)['attachmentsInfo']['attachmentsArray'];
+
+    $this->assertCount(2, $attachments, 'Rows without a file are not sent.');
+
+    $values = array_map(
+      fn(array $attachment) => array_column($attachment, 'value', 'ID'),
+      $attachments,
+    );
+
+    $this->assertEquals('talousarvio.pdf', $values[0]['fileName']);
+    $this->assertEquals('Talousarvio 2027', $values[0]['description']);
+    $this->assertEquals('0', $values[0]['fileType']);
+    $this->assertEquals('kuvaamaton.pdf', $values[1]['fileName']);
+    $this->assertEquals('Muu liite', $values[1]['description'], 'A file without a description gets the mapping default.');
+  }
+
+  /**
    * Test ID58, no uploaded files.
    */
   public function testForm58NoFiles() {

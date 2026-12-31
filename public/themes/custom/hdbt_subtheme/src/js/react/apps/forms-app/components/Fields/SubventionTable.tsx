@@ -1,5 +1,3 @@
-// biome-ignore-all lint/a11y/noLabelWithoutControl: @todo UHF-12501
-// biome-ignore-all lint/correctness/noUnusedFunctionParameters: @todo UHF-12501
 import type { FieldProps } from '@rjsf/utils';
 import { Fieldset, Notification, TextInput } from 'hds-react';
 import { useAtomValue } from 'jotai';
@@ -39,15 +37,7 @@ const clearOtherSubventions = (data: SubventionDataItem[], activeSubventionId: s
     return [item[0], { ...item[1], value: '0' }];
   });
 
-export const SubventionTable = ({
-  idSchema,
-  formData,
-  onChange,
-  rawErrors,
-  required,
-  schema,
-  uiSchema,
-}: FieldProps) => {
+export const SubventionTable = ({ idSchema, formData, onChange, rawErrors, schema, uiSchema }: FieldProps) => {
   const id = idSchema.$id;
   const shouldRenderPreview = useAtomValue(shouldRenderPreviewAtom);
   const isReadOnly = useAtomValue(isReadOnlyAtom);

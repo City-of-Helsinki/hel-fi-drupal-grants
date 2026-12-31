@@ -1,5 +1,5 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: @todo UHF-12501
 import { Component, type ErrorInfo } from 'react';
+import { withContentKeys } from '@/react/common/helpers/ContentKeys';
 import { InvalidSchemaError } from './InvalidSchemaError';
 
 interface InvalidSchemaBoundaryState {
@@ -42,8 +42,8 @@ export class InvalidSchemaBoundary extends Component<{ children: React.ReactNode
           <div>
             <h3>Invalid schema</h3>
             <ul>
-              {errors.split(',').map((error: string, index: number) => (
-                <li key={index}>{error}</li>
+              {withContentKeys(errors.split(','), (error) => error).map(({ key, item: error }) => (
+                <li key={key}>{error}</li>
               ))}
             </ul>
           </div>

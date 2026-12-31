@@ -139,8 +139,7 @@ const renderAndValidate = async ({ name, property, ui, data, custom }: Case) => 
   const formData = { step: data === undefined ? {} : { field: data } };
   const customValidate: CustomValidator | undefined = custom
     ? (_data, errors) => {
-        // biome-ignore lint/suspicious/noExplicitAny: RJSF error handler is untyped
-        const target = (errors as any).step?.field;
+        const target = errors.step?.field;
         target?.addError('custom error');
         return errors;
       }

@@ -123,7 +123,7 @@ class GrantsBudgetInfoDefinition extends MapDataDefinition {
    *   Ready to use cost static definition
    */
   public static function getOtherCostDefinition() {
-    /** @var GrantsBudgetCostOtherDefinition $listDefinition */
+    /** @var \Drupal\grants_budget_components\TypedData\Definition\GrantsBudgetCostOtherDefinition $listDefinition */
     $listDefinition = ListDataDefinition::create('grants_budget_cost_other')
       ->setSetting('fullItemValueCallback', [
         'service' => 'grants_budget_components.service',
@@ -146,7 +146,7 @@ class GrantsBudgetInfoDefinition extends MapDataDefinition {
    *   Ready to use cost static definition
    */
   public static function getOtherIncomeDefinition() {
-    /** @var GrantsBudgetIncomeOtherDefinition $listDefinition */
+    /** @var \Drupal\grants_budget_components\TypedData\Definition\GrantsBudgetIncomeOtherDefinition $listDefinition */
     $listDefinition = ListDataDefinition::create('grants_budget_income_other')
       ->setSetting('fullItemValueCallback', [
         'service' => 'grants_budget_components.service',

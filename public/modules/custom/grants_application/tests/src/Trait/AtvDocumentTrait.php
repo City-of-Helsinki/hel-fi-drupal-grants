@@ -27,8 +27,33 @@ trait AtvDocumentTrait {
       'status' => [
         'value' => 'DRAFT',
       ],
+      'status_array' => [
+        [
+          'value' => 'RECEIVED',
+          'status_display_values' => [],
+          'timestamp' => '2026-12-04T08:26:30.279263+02:00',
+          'activities' => [],
+        ],
+      ],
       'status_histories' => [
-        'DRAFT',
+        [
+          'value' => 'RECEIVED',
+          'status_display_values' => [],
+          'timestamp' => '2026-12-04T08:26:30.279263+02:00',
+          'activities' => [],
+        ],
+        [
+          'value' => 'SUBMITTED',
+          'status_display_values' => [],
+          'timestamp' => "2026-12-04T08:25:57.817844+02:00",
+          'activities' => [],
+        ],
+        [
+          'value' => 'DRAFT',
+          'status_display_values' => [],
+          'timestamp' => '2026-12-03T17:15:03.542640+02:00',
+          'activities' => [],
+        ],
       ],
       'transaction_id' => '1234567890',
       'business_id' => '1234567-1',

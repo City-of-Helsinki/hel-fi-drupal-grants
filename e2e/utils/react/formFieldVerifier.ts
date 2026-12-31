@@ -15,6 +15,8 @@ import {
   clickOnStep,
   clickOnStepWithTitle,
   createTranslator,
+  fileRepeaterRows,
+  fillFileRepeater,
   gatherRequiredFieldWarnings,
   nextAttachmentMode,
   resetAttachments,
@@ -251,6 +253,7 @@ async function waitOptionDisabled(input: Locator, timeout: number): Promise<bool
 function fieldInput(page: Page, field: StepField, fieldId: string): Locator {
   if (field.options?.length) return page.locator(`#${fieldId}-${field.options[0].id}`);
   if (field.widget === 'atvFile') return page.locator(`#${field.fieldName}`);
+  if (field.widget === 'atvFileRepeater') return page.locator(`#${fieldId}_0_file`);
   if (field.widget === 'radio' || field.widget === 'grantDuration') return page.locator(`[id^="${fieldId}_"]`).first();
   return page.locator(`#${fieldId}`);
 }
@@ -492,6 +495,37 @@ async function handleField(
         await expect(page.locator(`#${field.fieldName}-${value}`)).toBeChecked();
       } else {
         await expect(fileInput).toHaveValue(value);
+      }
+    }
+    return;
+  }
+
+  // File repeater rows pair a file with a description of its own.
+  if (field.widget === 'atvFileRepeater') {
+    const repeater = page.locator(`#${fieldId}`);
+    await expect(repeater.locator('legend').first()).toContainText(t(fieldTitle));
+    const descriptionLabel = field.fileDescriptionTitleKey
+      ? t(field.fileDescriptionTitleKey)
+      : await page.evaluate(
+        () => (window as any).Drupal.t('Attachment description', {}, { context: 'grants_attachments' }),
+      );
+    await expect(page.locator(`label[for="${fieldId}_0_description"]`)).toContainText(descriptionLabel);
+
+    if (shouldFill) {
+      if (field.required) {
+        await test.step(`Assert inline error visible: ${field.fieldName}`, async () => {
+          await expect(page.locator(`#${fieldId}_0_file-error`)).toBeVisible();
+        });
+      }
+      const rows = await fillFileRepeater(page, fieldId, field);
+      filledFields?.set(fieldId, rows.join(', '));
+      await expect(page.locator(`#${fieldId}_0_file-error`)).not.toBeVisible();
+    }
+    // When verifying, check every row still holds its file and description.
+    else if (filledFields?.has(fieldId)) {
+      for (const [index, row] of fileRepeaterRows(filledFields.get(fieldId)!).entries()) {
+        await expect(repeater.locator('.hdbt-form--file-repeater__row').nth(index)).toContainText(row.fileName);
+        await expect(page.locator(`#${fieldId}_${index}_description`)).toHaveValue(row.description);
       }
     }
     return;
@@ -1081,12 +1115,15 @@ export async function copySubmittedApplication(
   await clickOnStepWithTitle(page, t, stepTitleKey(formData, 'attachments_step'));
   for (const fields of Object.values(tree.attachments_step ?? {})) {
     for (const field of Object.values(fields)) {
-      if (field.widget !== 'atvFile') continue;
+      if (field.widget !== 'atvFile' && field.widget !== 'atvFileRepeater') continue;
       const fieldId = `root_${field.fieldPath.join('_')}`;
       const filledValue = filledFields.get(fieldId);
       if (!filledValue || filledValue in ATTACHMENT_CHECKBOX_LABELS) continue;
 
-      for (const fileName of filledValue.split(', ')) {
+      const fileNames = field.widget === 'atvFileRepeater'
+        ? fileRepeaterRows(filledValue).map((row) => row.fileName)
+        : filledValue.split(', ');
+      for (const fileName of fileNames) {
         await expect(
           page.locator('.hdbt-form--fileinput').filter({ hasText: fileName }),
           `Copy has no ${fileName} file.`,

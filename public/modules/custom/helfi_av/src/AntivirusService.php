@@ -28,7 +28,7 @@ class AntivirusService {
    * @param array $files
    *   File to check.
    *
-   * @throws AntivirusException
+   * @throws \Drupal\helfi_av\AntivirusException
    *   If the antivirus check fails.
    */
   public function scan(array $files): bool {

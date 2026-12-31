@@ -7,6 +7,7 @@
 
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Database\Database;
+use Drupal\locale\LocaleJs;
 use Drupal\node\Entity\Node;
 use Drupal\system\Entity\Action;
 use Drupal\webform\Entity\Webform;
@@ -384,7 +385,7 @@ function grants_handler_update_9009(&$sandbox): void {
  * Manually trigger locale translation.
  */
 function grants_handler_update_9010(&$sandbox): void {
-  _locale_parse_js_file('modules/custom/grants_handler/js/webform.form.unsaved.js');
+  \Drupal::service(LocaleJs::class)->parseJsFile('modules/custom/grants_handler/js/webform.form.unsaved.js');
 }
 
 /**

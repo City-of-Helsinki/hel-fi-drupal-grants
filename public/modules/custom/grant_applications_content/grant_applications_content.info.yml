@@ -8,4 +8,4 @@ default_content:
   node:
     - 7f2574d3-d889-46d6-a716-7a05f2e2e761
 'interface translation project': grant_applications_content
-'interface translation server pattern': modules/contrib/grant_applications_content/helfi_features/grant_applications_content/translations/%language.po
+'interface translation server pattern': modules/custom/grant_applications_content/translations/%language.po

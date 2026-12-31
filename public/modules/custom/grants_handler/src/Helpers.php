@@ -4,6 +4,7 @@ namespace Drupal\grants_handler;
 
 use Drupal\Core\Session\AccountInterface;
 use Drupal\grants_attachments\AttachmentHandler;
+use Drupal\webform\Element\WebformMultiple;
 
 /**
  * Helper functions for grants handler.
@@ -199,6 +200,32 @@ class Helpers {
       $empty = $empty && empty($item);
     });
     return $empty;
+  }
+
+  /**
+   * Get the rows of a multi-value element from form state.
+   *
+   * @param mixed $value
+   *   The element's value from form state or submission data.
+   *
+   * @return array<int|string, mixed>
+   *   The rows, keyed by row index.
+   *
+   * @see \Drupal\webform\Element\WebformMultiple::validateWebformMultiple()
+   */
+  public static function getMultipleElementRows(mixed $value): array {
+    if (!is_array($value)) {
+      return [];
+    }
+
+    if (isset($value['items']) && is_array($value['items'])) {
+      return array_map(
+        static fn ($row) => is_array($row) ? WebformMultiple::convertValueToItem($row) : $row,
+        $value['items'],
+      );
+    }
+
+    return $value;
   }
 
 }

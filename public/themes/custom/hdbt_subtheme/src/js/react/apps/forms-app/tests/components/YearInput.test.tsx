@@ -1,5 +1,5 @@
-import { fireEvent, render } from '@testing-library/react';
 import type { WidgetProps } from '@rjsf/utils';
+import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { TextInput } from '../../components/Input';
 import { formStateAtom, initializeFormAtom } from '../../store';

@@ -172,8 +172,14 @@ export default defineConfig({
         '/forms/78_tyollisyys_pienavustus/*',
         '/forms/79_nuorleirselv/*',
         '/forms/80_ruokaaputoim/*',
+        '/forms/components/*',
       ],
       dependencies: ['profile-private_person', 'profile-unregistered_community', 'profile-registered_community'],
+    },
+    {
+      name: 'forms-file-repeater',
+      testMatch: '/forms/components/file_repeater.spec.ts',
+      dependencies: ['profile-registered_community'],
     },
     {
       name: 'forms-29-yleisavustushakemus',

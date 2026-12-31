@@ -3,17 +3,16 @@ import { Fieldset, RadioButton } from 'hds-react';
 import { useAtomValue } from 'jotai';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-
+import { defaultRadioButtonStyle } from '@/react/common/constants/radioButtonStyle';
+import { htmlToReact } from '@/react/common/helpers/htmlToReact';
 import {
-  formDataAtomRef,
+  getFormDataAtom,
   getSubventionFieldsAtom,
   isEmptyPreviewAtom,
   isReadOnlyAtom,
   shouldRenderPreviewAtom,
 } from '../../store';
-import { getSubventionSum, ALLOWED_HTML_TAGS } from '../../utils';
-import { htmlToReact } from '@/react/common/helpers/htmlToReact';
-import { defaultRadioButtonStyle } from '@/react/common/constants/radioButtonStyle';
+import { ALLOWED_HTML_TAGS, getSubventionSum } from '../../utils';
 import { PreviewInput } from '../Input';
 
 const MEDIUM_MIN = 20000;
@@ -31,8 +30,7 @@ export const GrantDurationRadio = ({ formData, idSchema, onChange, required, sch
   const shouldRenderPreview = useAtomValue(shouldRenderPreviewAtom);
   const isReadOnly = useAtomValue(isReadOnlyAtom);
   const isEmptyPreview = useAtomValue(isEmptyPreviewAtom);
-  const formDataAtom = useAtomValue(formDataAtomRef);
-  const rootFormData = useAtomValue(formDataAtom);
+  const rootFormData = useAtomValue(getFormDataAtom);
   const subventionFields = useAtomValue(getSubventionFieldsAtom);
 
   const sumStr = getSubventionSum(

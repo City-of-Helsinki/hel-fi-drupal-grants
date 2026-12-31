@@ -21,6 +21,7 @@ use Drupal\helfi_atv\AtvService;
 use GuzzleHttp\Client;
 use Ramsey\Uuid\Uuid;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use function Sentry\captureException;
 
 /**
  * Base form class with some ATV methods.
@@ -204,7 +205,7 @@ abstract class AtvFormBase extends FormBase {
       $this->messenger()
         ->addError($this->t('Application resending failed: @error', ['@error' => $e->getMessage()]));
 
-      \Sentry\captureException($e);
+      captureException($e);
     }
   }
 

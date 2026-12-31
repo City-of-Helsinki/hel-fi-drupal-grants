@@ -72,9 +72,8 @@ final class ApplicationTest extends KernelTestBase implements ServiceModifierInt
   /**
    * {@inheritdoc}
    */
-  // @codingStandardsIgnoreStart
+  // phpcs:ignore DrupalPractice.Objects.StrictSchemaDisabled.StrictConfigSchema
   protected $strictConfigSchema = FALSE;
-  // @codingStandardsIgnoreEnd
 
   /**
    * {@inheritdoc}
@@ -111,6 +110,7 @@ final class ApplicationTest extends KernelTestBase implements ServiceModifierInt
     'system',
     'taxonomy',
     'text',
+    'text_with_summary',
     'user',
     'webform',
   ];

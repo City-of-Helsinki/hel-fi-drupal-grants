@@ -52,6 +52,7 @@ export type StepField = {
   multipleFiles?: boolean;
   fileFormats?: string[];
   simpleFile?: boolean;
+  fileDescriptionTitleKey?: string;
   required: boolean;
   hasDefault?: boolean;
   options?: Array<{ id: number | string; label: string }>;
@@ -284,6 +285,7 @@ export function getStepFields(data: FormData, step: string, locale = 'en'): Step
       multipleFiles: fieldUiSchema?.['misc:multiple'] === 'true' || fieldUiSchema?.['misc:multiple'] === true,
       fileFormats: Array.isArray(fieldUiSchema?.['misc:formats']) ? fieldUiSchema['misc:formats'] : undefined,
       simpleFile: fieldUiSchema?.['misc:variant'] === 'simple',
+      fileDescriptionTitleKey: fieldSchema?.properties?.files?.items?.properties?.description?.title,
       required: required || fieldUiSchema?.['misc:required'] === true,
       hasDefault: fieldSchema?.default !== undefined,
       options: rawOptions?.length ? rawOptions : undefined,

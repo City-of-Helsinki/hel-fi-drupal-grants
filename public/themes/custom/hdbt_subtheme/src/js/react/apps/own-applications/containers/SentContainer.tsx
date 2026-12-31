@@ -4,10 +4,10 @@ import { defaultCheckboxStyle } from '@/react/common/constants/checkboxStyle';
 import { defaultTextInputStyle } from '@/react/common/constants/textInputStyle';
 import ResultsEmpty from '@/react/common/ResultsEmpty';
 import ResultsHeader from '@/react/common/ResultsHeader';
-import { DEFAULT_SORT, type SortValue } from '../enum/SortOptions';
-import { filterApplications } from '../helpers/filterApplications';
 import ResultsList from '../components/results/ResultsList';
 import ResultsSort from '../components/results/ResultsSort';
+import { DEFAULT_SORT, type SortValue } from '../enum/SortOptions';
+import { filterApplications } from '../helpers/filterApplications';
 import type { ApplicationItem } from '../types/ApplicationItem';
 
 const SentContainer = ({ applications }: { applications: ApplicationItem[] }) => {
@@ -36,32 +36,33 @@ const SentContainer = ({ applications }: { applications: ApplicationItem[] }) =>
         </h2>
         {applications.length ? (
           <>
-            {/* biome-ignore lint/a11y/useSemanticElements: We use form with role for now */}
-            <form className='hdbt-search--react__form-container' role='search' onSubmit={onSubmit}>
-              <TextInput
-                className='hdbt-search--react__text-field'
-                id='applicationListFilter'
-                label={Drupal.t('Search for an application', {}, { context: 'grants_handler' })}
-                onChange={(e) => setSearchInput(e.target.value)}
-                value={searchInput}
-                style={defaultTextInputStyle}
-              />
-              <div className='react-search__checkbox-filter-container'>
-                <fieldset className='hdbt-search--react__fieldset'>
-                  <Checkbox
-                    className='react-search__checkbox'
-                    checked={stagedOnlyProcessing}
-                    id='checkbox-processed'
-                    onChange={(e) => setStagedOnlyProcessing(e.target.checked)}
-                    label={Drupal.t('Show only applications being processed', {}, { context: 'grants_handler' })}
-                    style={defaultCheckboxStyle}
-                  />
-                </fieldset>
-              </div>
-              <Button className='hdbt-search--react__submit-button' type='submit'>
-                {Drupal.t('Search', {}, { context: 'React search: submit button label' })}
-              </Button>
-            </form>
+            <search>
+              <form className='hdbt-search--react__form-container' onSubmit={onSubmit}>
+                <TextInput
+                  className='hdbt-search--react__text-field'
+                  id='applicationListFilter'
+                  label={Drupal.t('Search for an application', {}, { context: 'grants_handler' })}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  value={searchInput}
+                  style={defaultTextInputStyle}
+                />
+                <div className='react-search__checkbox-filter-container'>
+                  <fieldset className='hdbt-search--react__fieldset'>
+                    <Checkbox
+                      className='react-search__checkbox'
+                      checked={stagedOnlyProcessing}
+                      id='checkbox-processed'
+                      onChange={(e) => setStagedOnlyProcessing(e.target.checked)}
+                      label={Drupal.t('Show only applications being processed', {}, { context: 'grants_handler' })}
+                      style={defaultCheckboxStyle}
+                    />
+                  </fieldset>
+                </div>
+                <Button className='hdbt-search--react__submit-button' type='submit'>
+                  {Drupal.t('Search', {}, { context: 'React search: submit button label' })}
+                </Button>
+              </form>
+            </search>
             {filteredApplications.length ? (
               <>
                 <ResultsHeader

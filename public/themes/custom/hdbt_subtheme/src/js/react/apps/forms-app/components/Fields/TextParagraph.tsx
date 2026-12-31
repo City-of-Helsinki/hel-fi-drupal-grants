@@ -1,8 +1,8 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: @todo UHF-12501
 import type { FieldProps, UiSchema } from '@rjsf/utils';
 import { Notification } from 'hds-react';
 import { useAtomValue } from 'jotai';
 import type { JSONSchema7Definition } from 'json-schema';
+import { withContentKeys } from '@/react/common/helpers/ContentKeys';
 import { htmlToReact } from '@/react/common/helpers/htmlToReact';
 import { shouldRenderPreviewAtom } from '../../store';
 import { ALLOWED_HTML_TAGS, getTooltip } from '../../utils';
@@ -30,20 +30,20 @@ export const TextParagraph = ({ schema, uiSchema }: FieldProps) => {
   };
 
   const tooltip = getTooltip(uiSchema);
+  const texts = withContentKeys(Array.isArray(items) ? items.map(getTitle) : [], (text) => text);
   const paragraphs =
-    Array.isArray(items) &&
-    items?.length &&
-    items.map((p, index) => (
-      <p className='hdbt-form--paragraph__content' key={index}>
-        {htmlToReact(getTitle(p) ?? '', ALLOWED_HTML_TAGS)}
+    texts.length > 0 &&
+    texts.map(({ key, item: text }) => (
+      <p className='hdbt-form--paragraph__content' key={key}>
+        {htmlToReact(text, ALLOWED_HTML_TAGS)}
       </p>
     ));
 
   return variant === 'infobox' ? (
     <Notification label={title} className='hdbt-form--notification'>
-      {Array.isArray(items) &&
-        items?.length &&
-        items.map((p, index) => <p key={index}>{htmlToReact(getTitle(p) ?? '', ALLOWED_HTML_TAGS)}</p>)}
+      {texts.map(({ key, item: text }) => (
+        <p key={key}>{htmlToReact(text, ALLOWED_HTML_TAGS)}</p>
+      ))}
     </Notification>
   ) : (
     <div className='hdbt-form--paragraph'>

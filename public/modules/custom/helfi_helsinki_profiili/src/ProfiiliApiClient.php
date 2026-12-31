@@ -119,7 +119,7 @@ final readonly class ProfiiliApiClient {
   }
 
   /**
-   * Fetch proper tokens from api-tokens endpoint.
+   * Fetch profile API token from the OpenID token endpoint.
    *
    * @todo If this is called on most requests, we should cache the token
    * to user session for faster lookups. The token response specifies the

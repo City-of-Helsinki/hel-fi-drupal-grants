@@ -8,7 +8,7 @@ dependencies:
     - filter.format.full_html
     - filter.format.plain_text
   module:
-    - text
+    - text_with_summary
 id: block_content.terms_block.body
 field_name: body
 entity_type: block_content

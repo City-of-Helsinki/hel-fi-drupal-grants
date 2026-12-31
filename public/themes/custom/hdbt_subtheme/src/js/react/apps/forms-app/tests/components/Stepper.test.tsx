@@ -1,3 +1,4 @@
+import type Form from '@rjsf/core';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { StepState } from 'hds-react';
 import { createStore, Provider } from 'jotai';
@@ -19,8 +20,7 @@ describe('Stepper.tsx tests', () => {
         [formConfigAtom, { submitState: SubmitStates.DRAFT }],
       ]}
     >
-      {/* @ts-ignore */}
-      <Stepper formRef={null} />
+      <Stepper formRef={{ current: null }} />
     </TestProvider>,
   );
 
@@ -64,8 +64,8 @@ describe('Stepper.tsx tests', () => {
 
     render(
       <Provider store={store}>
-        {/* @ts-ignore */}
-        <Stepper formRef={{ current: { validateForm } }} />
+        {/* Stepper only calls validateForm on the form instance. */}
+        <Stepper formRef={{ current: { validateForm } as Pick<Form, 'validateForm'> as Form }} />
       </Provider>,
     );
 

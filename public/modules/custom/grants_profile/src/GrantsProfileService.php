@@ -17,6 +17,7 @@ use Drupal\helfi_api_base\AuditLog\Event\AuditLogEvent;
 use GuzzleHttp\Exception\ConnectException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use function Sentry\captureException;
 
 /**
  * Handle all profile functionality.
@@ -163,7 +164,7 @@ class GrantsProfileService {
    *   Ensure the profile is valid at least to the given date.
    *   Defaults to current time +1 year.
    *
-   * @return bool|AtvDocument
+   * @return bool|\Drupal\helfi_atv\AtvDocument
    *   Did save succeed?
    *
    * @throws \Drupal\grants_profile\GrantsProfileException
@@ -306,7 +307,7 @@ class GrantsProfileService {
           '%error' => $e->getMessage(),
         ]);
 
-      \Sentry\captureException($e);
+      captureException($e);
     }
     return $newProfile;
   }
@@ -470,13 +471,53 @@ class GrantsProfileService {
 
     // The profile document count should never be more than 1.
     if (count($searchDocuments) > 1) {
-      $this->logger->error(
-        'More than one profile documents found: DocumentId @documentId',
-        ['documentId' => $searchDocuments[0]->getId()]
+      $searchDocuments = $this->sortProfileDocumentsByRelevancy($searchDocuments);
+
+      $this->logger->warning(
+        'More than one profile documents found: Selected @selected, duplicate: @duplicate',
+        [
+          '@selected' => $searchDocuments[0]->getId(),
+          '@duplicate' => $searchDocuments[1]->getId(),
+        ]
       );
     }
 
     return reset($searchDocuments);
+  }
+
+  /**
+   * Sort the profile documents by relevance.
+   *
+   * Document which contains data is more relevant than empty document.
+   * If multiple complete documents exist, we use the one with latest updates.
+   *
+   * @param \Drupal\helfi_atv\AtvDocument[] $documents
+   *   The profile documents.
+   *
+   * @return \Drupal\helfi_atv\AtvDocument[]
+   *   All of the documents sorted by relevance
+   */
+  private function sortProfileDocumentsByRelevancy(array $documents): array {
+    $empty = [];
+    $full = [];
+
+    foreach ($documents as $profileDocument) {
+      $attachments = $profileDocument->getAttachments();
+
+      if (!empty($attachments)) {
+        $full[] = $profileDocument;
+      }
+      else {
+        $empty[] = $profileDocument;
+      }
+    }
+
+    if (count($full) > 1) {
+      // Newest first.
+      usort($full, fn (AtvDocument $a, AtvDocument $b) => strtotime($b->getUpdatedAt()) <=> strtotime($a->getUpdatedAt()));
+    }
+
+    return array_merge($full, $empty);
   }
 
   /**
@@ -624,7 +665,7 @@ class GrantsProfileService {
    * @param int $timestamp
    *   Timestamp of last time notification was shown.
    *
-   * @return bool|AtvDocument
+   * @return bool|\Drupal\helfi_atv\AtvDocument
    *   Was the notification shown?
    *
    * @throws \Drupal\grants_profile\GrantsProfileException

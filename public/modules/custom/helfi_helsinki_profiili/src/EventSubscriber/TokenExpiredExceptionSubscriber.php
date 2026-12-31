@@ -7,6 +7,7 @@ namespace Drupal\helfi_helsinki_profiili\EventSubscriber;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Url;
 use Drupal\helfi_helsinki_profiili\TokenExpiredException;
+use Drupal\user\LogoutFinalizer;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
@@ -20,7 +21,10 @@ use Symfony\Component\HttpKernel\KernelEvents;
  */
 readonly class TokenExpiredExceptionSubscriber implements EventSubscriberInterface {
 
-  public function __construct(private MessengerInterface $messenger) {
+  public function __construct(
+    private MessengerInterface $messenger,
+    private LogoutFinalizer $logoutFinalizer,
+  ) {
   }
 
   /**
@@ -35,7 +39,7 @@ readonly class TokenExpiredExceptionSubscriber implements EventSubscriberInterfa
     // Logout if the token is expired and redirect the user to the front page.
     // TokenExpiredException is thrown by HelsinkiProfiiliUserData.
     if ($exception instanceof TokenExpiredException) {
-      user_logout();
+      $this->logoutFinalizer->finalizeLogout();
       $this->messenger->addError('Session timeout, please relogin');
       $url = Url::fromRoute('<front>');
       $response = new RedirectResponse($url->toString());

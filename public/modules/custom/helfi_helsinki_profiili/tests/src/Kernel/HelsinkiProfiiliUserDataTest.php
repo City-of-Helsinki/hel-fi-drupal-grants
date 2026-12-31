@@ -116,7 +116,7 @@ class HelsinkiProfiiliUserDataTest extends KernelTestBase {
   /**
    * Constructs the SUT with a real ProfiiliApiClient.
    *
-   * @param array<Response|RequestException> $httpResponses
+   * @param array<\GuzzleHttp\Psr7\Response|\GuzzleHttp\Exception\RequestException> $httpResponses
    *   Queued HTTP responses for the mock client.
    * @param string|null $accessToken
    *   The access token to return from the OpenID session.

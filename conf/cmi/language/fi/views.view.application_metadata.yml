@@ -1,0 +1,40 @@
+label: 'Hakemusten asetukset'
+display:
+  default:
+    display_options:
+      title: 'Hallitse hakemusten asetuksia'
+      fields:
+        label:
+          label: 'Hakemuksen nimi'
+        application_type_1:
+          label: 'Hakemuksen tyyppi'
+        application_type_id_1:
+          label: 'Hakemuksen ID'
+        application_subvention_type_value:
+          label: Avustulajit
+        application_industry:
+          label: Toimiala
+        name:
+          label: Kirjoittaja
+        status:
+          label: Julkaistu
+        changed:
+          label: Päivitetty
+        operations_1:
+          label: Toiminnot
+      filters:
+        label:
+          expose:
+            label: 'Hakemuksen nimi'
+        application_type:
+          expose:
+            label: 'Hakemuksen tyyppi'
+        application_type_id:
+          expose:
+            label: 'Hakemuksen ID'
+        status_1:
+          expose:
+            label: Julkaistu
+      exposed_form:
+        options:
+          submit_button: Suodata

@@ -351,9 +351,9 @@ function grants_metadata_form_alter(&$form, FormStateInterface $form_state, $for
     $form_id == 'webform_add_form' ||
     $form_id == 'webform_duplicate_form') {
 
-    /** @var Drupal\webform\EntitySettings\WebformEntitySettingsGeneralForm|Drupal\webform\WebformEntityAddForm $formObject */
+    /** @var \Drupal\webform\EntitySettings\WebformEntitySettingsGeneralForm|\Drupal\webform\WebformEntityAddForm $formObject */
     $formObject = $form_state->getFormObject();
-    /** @var Drupal\webform\Entity\Webform $bundle; */
+    /** @var \Drupal\webform\Entity\Webform $bundle; */
     $bundle = $formObject->getEntity();
 
     $formStatus = $bundle->getThirdPartySetting('grants_metadata', 'status');
@@ -717,9 +717,9 @@ from being edited, even if normal rules would otherwise permit it.
 
   if ($form_id == 'webform_settings_form' && isset($webform)) {
 
-    /** @var Drupal\webform\EntitySettings\WebformEntitySettingsGeneralForm|Drupal\webform\WebformEntityAddForm $formObject */
+    /** @var \Drupal\webform\EntitySettings\WebformEntitySettingsGeneralForm|\Drupal\webform\WebformEntityAddForm $formObject */
     $formObject = $form_state->getFormObject();
-    /** @var Drupal\webform\Entity\Webform $bundle; */
+    /** @var \Drupal\webform\Entity\Webform $bundle; */
     $bundle = $formObject->getEntity();
     $applicationTypeId = $bundle->getThirdPartySetting('grants_metadata', 'applicationType');
     $isDuplicatable = in_array($formStatus, ['', 'released']);

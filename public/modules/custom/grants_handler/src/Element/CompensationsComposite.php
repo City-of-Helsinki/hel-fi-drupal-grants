@@ -4,6 +4,7 @@ namespace Drupal\grants_handler\Element;
 
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\grants_handler\Helpers;
 use Drupal\webform\Element\WebformCompositeBase;
 
 /**
@@ -104,14 +105,14 @@ class CompensationsComposite extends WebformCompositeBase {
     $requiredSubvention = $subventionElement['#requiredSubventionType'] ?? '';
     $singleSubventionType = $subventionElement['#onlyOneSubventionPerApplication'] ?? FALSE;
 
-    $subventionNumber = isset($values['subventions']['items']) ? count($values['subventions']['items']) : 0;
+    $subventions = Helpers::getMultipleElementRows($values['subventions'] ?? []);
+    $subventionNumber = count($subventions);
 
     $zeroes = 0;
     $nonZeroes = 0;
 
-    unset($values['subventions']['items']);
-    foreach ($values['subventions'] as $item) {
-      if (isset($item['amount'])) {
+    foreach ($subventions as $item) {
+      if (is_array($item) && isset($item['amount'])) {
         if ($item['amount'] == '0,00€' || empty($item['amount'])) {
           $zeroes++;
           if ($requiredSubvention === $item['subventionType']) {
@@ -153,9 +154,8 @@ class CompensationsComposite extends WebformCompositeBase {
     $values = $formState->getValues();
     $tOpts = ['context' => 'grants_handler'];
 
-    unset($values['subventions']['items']);
     $valueMap = [];
-    foreach ($values['subventions'] as $item) {
+    foreach (Helpers::getMultipleElementRows($values['subventions'] ?? []) as $item) {
       if (!is_array($item)) {
         continue;
       }

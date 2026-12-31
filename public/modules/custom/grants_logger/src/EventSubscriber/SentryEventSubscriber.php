@@ -7,6 +7,7 @@ namespace Drupal\grants_logger\EventSubscriber;
 use Drupal\helfi_atv\Event\AtvServiceExceptionEvent;
 use Drupal\helfi_helsinki_profiili\Event\HelsinkiProfiiliExceptionEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use function Sentry\captureException;
 
 /**
  * Forwards events to Sentry.
@@ -33,7 +34,7 @@ final class SentryEventSubscriber implements EventSubscriberInterface {
     // Consider ignoring the event if $event is instanceof GuzzleException
     // and http error status code is _some_status_code_ if, for example, 404
     // errors cause too much error spam here.
-    \Sentry\captureException($event->getException());
+    captureException($event->getException());
   }
 
   /**
@@ -43,7 +44,7 @@ final class SentryEventSubscriber implements EventSubscriberInterface {
    *   An exception event.
    */
   public function onHelsinkiProfiiliException(HelsinkiProfiiliExceptionEvent $event): void {
-    \Sentry\captureException($event->getException());
+    captureException($event->getException());
   }
 
 }

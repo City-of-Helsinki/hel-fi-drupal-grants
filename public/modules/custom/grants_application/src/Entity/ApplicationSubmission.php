@@ -48,6 +48,17 @@ class ApplicationSubmission extends ContentEntityBase implements ContentEntityIn
   use StringTranslationTrait;
 
   /**
+   * The messageable statuses.
+   */
+  const array MESSAGEABLE_STATUSES = [
+    'SUBMITTED',
+    'RECEIVED',
+    'PREPARING',
+    'PENDING',
+    'PROCESSING',
+  ];
+
+  /**
    * {@inheritDoc}
    */
   public static function baseFieldDefinitions(EntityTypeInterface $entity_type) {

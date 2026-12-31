@@ -32,7 +32,7 @@ final class ApplicationMetadataHooksTest extends KernelTestBase {
   /**
    * The application metadata entities.
    *
-   * @var array<ApplicationMetadata>
+   * @var array<\Drupal\grants_application\Entity\ApplicationMetadata>
    */
   private array $metadata;
 

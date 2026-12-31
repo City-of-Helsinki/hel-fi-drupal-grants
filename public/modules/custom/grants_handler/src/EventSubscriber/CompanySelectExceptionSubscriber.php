@@ -58,9 +58,8 @@ class CompanySelectExceptionSubscriber implements EventSubscriberInterface {
     $ex = $event->getThrowable();
     $exceptionClass = get_class($ex);
     if ($exceptionClass === 'Drupal\grants_mandate\CompanySelectException') {
-      // @codingStandardsIgnoreStart
+      // phpcs:ignore Drupal.Semantics.FunctionT.NotLiteralString
       $this->messenger->addError($this->t($ex->getMessage()));
-      // @codingStandardsIgnoreEnd
 
       $this->redirectService->setCurrentPageAsRedirectUri();
 

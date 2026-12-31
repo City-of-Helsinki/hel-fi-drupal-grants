@@ -46,6 +46,7 @@ abstract class GrantsHandlerKernelTestBase extends KernelTestBase {
     'system',
     'taxonomy',
     'text',
+    'text_with_summary',
     'user',
     'webform',
   ];

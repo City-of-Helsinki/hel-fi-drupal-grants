@@ -11,6 +11,7 @@ dependencies:
   - grants_profile:grants_profile
   - helfi_atv:helfi_atv
   - openid_connect_logout_redirect:openid_connect_logout_redirect
+  - drupal:text_with_summary
   - webform:webform
 
 'interface translation project': grants_handler
