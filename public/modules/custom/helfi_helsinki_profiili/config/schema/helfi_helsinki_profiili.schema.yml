@@ -2,18 +2,31 @@ helfi_helsinki_profiili.settings:
   type: config_object
   mapping:
     roles:
-      type: sequence
+      type: mapping
       label: 'Roles for helsinki profile.'
-      sequence:
+      mapping:
         hp_user_roles:
           type: sequence
           label: 'User roles used with helsinki profile'
+          sequence:
+            type: string
+            label: 'User role'
         admin_user_roles:
           type: sequence
           label: 'Roles for admin users.'
+          sequence:
+            type: string
+            label: 'Admin user role'
     clients:
-      type: sequence
+      type: mapping
       label: 'Client ids used with helsinki profile.'
+      mapping:
+        hp_user_client:
+          type: string
+          label: 'Helsinki profile user client id'
+        hp_admin_client:
+          type: string
+          label: 'Admin user client id'
     tunnistamo_environment_url:
       type: string
       label: 'Tunnistamo environment url.'

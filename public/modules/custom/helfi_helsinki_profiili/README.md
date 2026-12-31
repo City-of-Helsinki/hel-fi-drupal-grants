@@ -22,10 +22,7 @@ Userdata is queried from graphql endpoint in Tunnistamo. Userdata is saved for r
 
 ## Environment
 
-USERINFO_ENDPOINT -> endpoint uri to /userinfo graphql endpoint
-
-
-TUNNISTAMO_API_TOKEN_ENDPOINT -> endpoint uri to /api-tokens endpoint
+USERINFO_PROFILE_ENDPOINT -> endpoint uri to /userinfo graphql endpoint
 
 ## Tests
 
