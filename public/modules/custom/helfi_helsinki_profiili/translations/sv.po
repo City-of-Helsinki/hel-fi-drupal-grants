@@ -1,3 +1,6 @@
+msgid ""
+msgstr ""
+
 msgid "User logged in to Helsinki services and data fetch failed."
 msgstr "Inloggningen till Helsingfors tjänster lyckades och datauppdateringen misslyckades."
 
